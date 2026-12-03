@@ -51,7 +51,7 @@
         }
         public void Disconnect()
         {
-            if (bbuVersion == "XEON Gold")
+            if (bbuVersion == "XEON D")
             {
                 xeonD.Disconnect();
             }
