@@ -166,20 +166,20 @@ namespace _5GAutoTool
                         }
                         //change node to Run Status
 
-                        //        DialogResult confirm = (DialogResult)this.Invoke( new Func<DialogResult>(() =>MessageBox.Show(this,"Bạn đã LOAD state máy đo và ON tín hiệu chưa:\n\n"
-                        //    + testcaseInTesting.Text
-                        //    + "\n\nNhấn YES để tiếp tục đo."
-                        //    + "\nNhấn NO để dừng.",
-                        //"XÁC NHẬN TRƯỚC KHI ĐO",
-                        //MessageBoxButtons.YesNo,
-                        //MessageBoxIcon.Question,
-                        //MessageBoxDefaultButton.Button2
+                        DialogResult confirm = (DialogResult)this.Invoke(new Func<DialogResult>(() => MessageBox.Show(this, "Bạn đã LOAD state máy đo và ON tín hiệu chưa:\n\n"
+                    + testcaseInTesting.Text
+                    + "\n\nNhấn YES để tiếp tục đo."
+                    + "\nNhấn NO để dừng.",
+                "XÁC NHẬN TRƯỚC KHI ĐO",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question,
+                MessageBoxDefaultButton.Button2
 
-                        //    )
-                        //    )
-                        //    );
+                    )
+                    )
+                    );
 
-                        DialogResult confirm = DialogResult.Yes;
+                       // DialogResult confirm = DialogResult.Yes;
                         if (confirm != DialogResult.Yes)
                         {
                             Log("Người dùng chọn NO. Dừng Measurement.", LogLevel.WARN);
@@ -2648,7 +2648,7 @@ namespace _5GAutoTool
 
                                     double.TryParse(strWSTrigDelay, out double wsTrigDelay);
                                     wsTrigDelay = wsTrigDelay * 1e-3;
-                                    VSG1.SetTriggerDelay(wsTrigDelay);
+                                   // VSG1.SetTriggerDelay(wsTrigDelay);
 
                                     //string strWSTrigDelay = ReadValueByHeader(testcaseInTesting.Parameters, "TriggerDelay(ms)");
                                     //int.TryParse(strWSTrigDelay, out int wsTrigDelay);
@@ -2706,7 +2706,7 @@ namespace _5GAutoTool
                                     //VSG1.SetTriggerDelay(wsTrigDelay * 1e-3);
                                     double.TryParse(strWSTrigDelay, out double wsTrigDelay);
                                     wsTrigDelay = wsTrigDelay * 1e-3;
-                                    VSG1.SetTriggerDelay(wsTrigDelay);
+                                    //VSG1.SetTriggerDelay(wsTrigDelay);
 
 
                                     if (measurementBackgroundWorker.CancellationPending) return;

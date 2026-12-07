@@ -2032,7 +2032,7 @@ namespace _5GAutoTool
                     switch (rruType)
                     {
                         case "8T8R":
-                            ConvertPort = (AntPort % 4 == 0) ? 4 : (AntPort % 4);
+                            ConvertPort = (AntPort % 8 == 0) ? 8 : (AntPort % 8);
                             break;
                         case "32T32R":
                             ConvertPort = (AntPort % 8 == 0) ? 8 : (AntPort % 8);
@@ -2076,13 +2076,13 @@ namespace _5GAutoTool
             {
                 int ConvertPort = 0;
                 string rruType = mainForm.RruType;
-                Log($"PORT={AntPort}, RRU TYPE={rruType}");
+                //Log($"Stream={AntPort}, RRU TYPE={rruType}");
                 if (oam.IsConnected)
                 {
                     switch (rruType)
                     {
                         case "8T8R":
-                            ConvertPort = (AntPort % 4 == 0) ? 4 : (AntPort % 4);
+                            ConvertPort = (AntPort % 8 == 0) ? 8 : (AntPort % 8);
                             break;
                         case "32T32R":
                             ConvertPort = (AntPort % 8 == 0) ? 8 : (AntPort % 8);
@@ -2090,6 +2090,7 @@ namespace _5GAutoTool
                         default:
                             break;
                     }
+                    Log($"Stream={AntPort}, Antenna Port = {ConvertPort-1},RRU TYPE={rruType}");
                     //STR RXSENS_V2: DUId=1, AntennaPort=0, RBOffset=0, bandwidth=50;
                     string cli = "STR RXSENS_V2: DUId=1, AntennaPort=" + (ConvertPort - 1).ToString() + ", RBOffset=" + RBOffset + ", bandwidth=" + Bandwidth + ";";
                     Log("before send");
@@ -2139,7 +2140,7 @@ namespace _5GAutoTool
                     switch (rruType)
                     {
                         case "8T8R":
-                            ConvertPort = (AntPort % 4 == 0) ? 4 : (AntPort % 4);
+                            ConvertPort = (AntPort % 8 == 0) ? 8 : (AntPort % 8);
                             break;
                         case "32T32R":
                             ConvertPort = (AntPort % 8 == 0) ? 8 : (AntPort % 8);

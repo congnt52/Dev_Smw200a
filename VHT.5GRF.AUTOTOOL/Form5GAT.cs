@@ -525,7 +525,7 @@ namespace _5GAutoTool
             BBU.loginOAM(ipBBU, port, out flagConnectedtoOAM);
             while (RruType == "8T8R")
             {
-                BBU.TDDMODE("CALIB");
+              //  BBU.TDDMODE("CALIB");
                 break;
             }
             BBU.CHG_RRU_POWER(int.Parse(txtPWR.Text));
