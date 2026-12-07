@@ -278,6 +278,8 @@ namespace _5GAutoTool
         }
 
         // TODO: GetThroughput with RBOffset, Bandwidth
+
+        //071226-Before change code rxsens_v2 SENS,ICS,ACS,NRB
         public string GetThroughput(BBU bbu, string mode, string RBoffset, int setPort, string Bandwidth)
         {
             string throughput = "";
