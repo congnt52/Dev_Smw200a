@@ -51,6 +51,7 @@ namespace _5GAutoTool
         private SMB100A smb100a;
         private SGS100A sgs100a;
         public M9410a m9410a;
+        public SMA100B sma100b;
         string instrumentVSG = "0";
         public Form5GAT mainForm;
         public VSG(Form5GAT mMainForm)
@@ -64,6 +65,7 @@ namespace _5GAutoTool
             smb100a = new SMB100A(mainForm);
             smw200a = new SMW200A(mainForm);
             smbv100b = new SMBV100B(mainForm);
+            sma100b = new SMA100B(mainForm);
             m9410a = new M9410a(mainForm);
         }
 
@@ -138,6 +140,11 @@ namespace _5GAutoTool
             {
                 smb100a.Connection(ip, cmd, out manufacturer, out model, out serial);
                 Model = "SMB100A";
+            }
+            else if (instrumentVSG == "SMA100B")
+            {
+                sma100b.Connection(ip, cmd, out manufacturer, out model, out serial);
+                Model = "SMA100B";
             }
             else if (instrumentVSG == "M9410A")
             {
@@ -733,13 +740,13 @@ namespace _5GAutoTool
                 System.Threading.Thread.Sleep(2000);
                 smw200a.SetRFTrigger(1, 1, TriggerDelay);
                 System.Threading.Thread.Sleep(2000);
-                smw200a.SetPower(1, powerSet);
+                //smw200a.SetPower(1, powerSet);
                 System.Threading.Thread.Sleep(500);
                 smw200a.RFOnOff(1, 1);
             }
             else if (instrumentVSG == "SMBV100B")
             {
-                smbv100b.LoadGFR1A15(freqSet);
+                //smbv100b.LoadGFR1A15(freqSet);
                 System.Threading.Thread.Sleep(2000);
                 smbv100b.SetFreq(1, freqSet);
                 System.Threading.Thread.Sleep(2000);
@@ -959,13 +966,13 @@ namespace _5GAutoTool
                 if (intRBOffset < 66)
                 {
                    // smbv100b.SetRFTrigger(1, 1, TriggerDelay);
-                    smbv100b.SetICSInterferenceSignalLower(RBOffset);
+                    //smbv100b.SetICSInterferenceSignalLower(RBOffset);
                     //smbv100b.SetRbOffset("1",RBOffset);
                 }
                 else
                 {
                    // smbv100b.SetRFTrigger(1, 1, TriggerDelay);
-                    smbv100b.SetICSInterferenceSignalUpper(RBOffset);
+                   // smbv100b.SetICSInterferenceSignalUpper(RBOffset);
                    // smbv100b.SetRbOffset("1", RBOffset);
                 }
             }
@@ -979,6 +986,145 @@ namespace _5GAutoTool
                 m9410a.RFOnOff(1);
             }
         }
+
+        public void SetICSUpperWaveform(string powerSet, string freqSet, string RBOffset, string BW, double TriggerDelay)
+        {
+            if (instrumentVSG == "N5182B")
+            {
+                //N5182b.MODOnOff(0);
+                //N5182b.RFOnOff(0);
+                //System.Threading.Thread.Sleep(500);
+                N5182b.SetICSInterferenceSignal(freqSet, RBOffset, BW);
+                N5182b.SetFreq(freqSet);
+                //N5182b.SetPower(powerSet);
+                System.Threading.Thread.Sleep(500);
+                N5182b.MODOnOff(1);
+                N5182b.RFOnOff(1);
+            }
+            if (instrumentVSG == "N5172B")
+            {
+                //N5182b.MODOnOff(0);
+                //N5182b.RFOnOff(0);
+                //System.Threading.Thread.Sleep(500);
+                N5172b.SetICSInterferenceSignal(freqSet, RBOffset, BW);
+                N5172b.SetFreq(freqSet);
+                //N5182b.SetPower(powerSet);
+                System.Threading.Thread.Sleep(500);
+                N5172b.MODOnOff(1);
+                N5172b.RFOnOff(1);
+            }
+            else if (instrumentVSG == "SMW200A")
+            {
+                smw200a.SetICSInterferenceSignalUpper(RBOffset);
+                //int.TryParse(RBOffset, out int intRBOffset);
+                //if (intRBOffset < 66)
+                //{
+                //    //smw200a.SetRFTrigger(1, 1, TriggerDelay);
+                //    smw200a.SetICSInterferenceSignalLower(RBOffset);
+
+                //}
+                //else
+                //{
+                //    //  smw200a.SetRFTrigger(1, 1, TriggerDelay);
+                //    smw200a.SetICSInterferenceSignalUpper(RBOffset);
+                //}
+            }
+            else if (instrumentVSG == "SMBV100B")
+            {
+                int.TryParse(RBOffset, out int intRBOffset);
+                if (intRBOffset < 66)
+                {
+                    // smbv100b.SetRFTrigger(1, 1, TriggerDelay);
+                    //smbv100b.SetICSInterferenceSignalLower(RBOffset);
+                    //smbv100b.SetRbOffset("1",RBOffset);
+                }
+                else
+                {
+                    // smbv100b.SetRFTrigger(1, 1, TriggerDelay);
+                    // smbv100b.SetICSInterferenceSignalUpper(RBOffset);
+                    // smbv100b.SetRbOffset("1", RBOffset);
+                }
+            }
+            else if (instrumentVSG == "M9410A")
+            {
+                m9410a.SetICSInterferenceSignal(freqSet, RBOffset, BW);
+                m9410a.SetFreq(freqSet);
+                m9410a.SetPower(powerSet);
+                System.Threading.Thread.Sleep(500);
+                m9410a.MODOnOff(1);
+                m9410a.RFOnOff(1);
+            }
+        }
+
+        public void SetICSLowerWaveform(string powerSet, string freqSet, string RBOffset, string BW, double TriggerDelay)
+        {
+            if (instrumentVSG == "N5182B")
+            {
+                //N5182b.MODOnOff(0);
+                //N5182b.RFOnOff(0);
+                //System.Threading.Thread.Sleep(500);
+                N5182b.SetICSInterferenceSignal(freqSet, RBOffset, BW);
+                N5182b.SetFreq(freqSet);
+                //N5182b.SetPower(powerSet);
+                System.Threading.Thread.Sleep(500);
+                N5182b.MODOnOff(1);
+                N5182b.RFOnOff(1);
+            }
+            if (instrumentVSG == "N5172B")
+            {
+                //N5182b.MODOnOff(0);
+                //N5182b.RFOnOff(0);
+                //System.Threading.Thread.Sleep(500);
+                N5172b.SetICSInterferenceSignal(freqSet, RBOffset, BW);
+                N5172b.SetFreq(freqSet);
+                //N5182b.SetPower(powerSet);
+                System.Threading.Thread.Sleep(500);
+                N5172b.MODOnOff(1);
+                N5172b.RFOnOff(1);
+            }
+            else if (instrumentVSG == "SMW200A")
+            {
+                smw200a.SetICSInterferenceSignalLower(RBOffset);
+                //int.TryParse(RBOffset, out int intRBOffset);
+                //if (intRBOffset < 66)
+                //{
+                //    //smw200a.SetRFTrigger(1, 1, TriggerDelay);
+                //    smw200a.SetICSInterferenceSignalLower(RBOffset);
+
+                //}
+                //else
+                //{
+                //    //  smw200a.SetRFTrigger(1, 1, TriggerDelay);
+                //    smw200a.SetICSInterferenceSignalUpper(RBOffset);
+                //}
+            }
+            else if (instrumentVSG == "SMBV100B")
+            {
+                int.TryParse(RBOffset, out int intRBOffset);
+                if (intRBOffset < 66)
+                {
+                    // smbv100b.SetRFTrigger(1, 1, TriggerDelay);
+                    //smbv100b.SetICSInterferenceSignalLower(RBOffset);
+                    //smbv100b.SetRbOffset("1",RBOffset);
+                }
+                else
+                {
+                    // smbv100b.SetRFTrigger(1, 1, TriggerDelay);
+                    // smbv100b.SetICSInterferenceSignalUpper(RBOffset);
+                    // smbv100b.SetRbOffset("1", RBOffset);
+                }
+            }
+            else if (instrumentVSG == "M9410A")
+            {
+                m9410a.SetICSInterferenceSignal(freqSet, RBOffset, BW);
+                m9410a.SetFreq(freqSet);
+                m9410a.SetPower(powerSet);
+                System.Threading.Thread.Sleep(500);
+                m9410a.MODOnOff(1);
+                m9410a.RFOnOff(1);
+            }
+        }
+
         public void SetWSICSWaveform(string powerSet, string freqSet, string RBOffset, string BW, double TriggerDelay)
         {
             if (instrumentVSG == "N5182B")
@@ -1349,12 +1495,12 @@ namespace _5GAutoTool
                 if (intRBOffset < 82)
                 {
                     //smbv100b.SetRFTrigger(1, 1, TriggerDelay);
-                    smbv100b.SetACSInterferenceSignalLower(RBOffset);
+                   // smbv100b.SetACSInterferenceSignalLower(RBOffset);
                 }
                 else
                 {
                     //smbv100b.SetRFTrigger(1, 1, TriggerDelay);
-                    smbv100b.SetACSInterferenceSignalUpper(RBOffset);
+                   // smbv100b.SetACSInterferenceSignalUpper(RBOffset);
                 }
                 //smw200a.SetACSInterferenceSignal();
                 //System.Threading.Thread.Sleep(2000);
@@ -1373,6 +1519,161 @@ namespace _5GAutoTool
                 m9410a.RFOnOff(1);
             }
         }
+
+        public void SetACSUpperWaveform(string powerSet, string freqSet, string RBOffset, string BW, double TriggerDelay)
+        {
+            if (instrumentVSG == "N5182B")
+            {
+                //N5182b.MODOnOff(0);
+                //N5182b.RFOnOff(0);
+                //System.Threading.Thread.Sleep(500);
+                N5182b.SetACSInterferenceSignal(freqSet, BW);
+                N5182b.SetPower(powerSet);
+                System.Threading.Thread.Sleep(4000);
+                N5182b.MODOnOff(1);
+                N5182b.RFOnOff(1);
+            }
+            if (instrumentVSG == "N5172B")
+            {
+                //N5182b.MODOnOff(0);
+                //N5182b.RFOnOff(0);
+                //System.Threading.Thread.Sleep(500);
+                N5172b.SetACSInterferenceSignal(freqSet, BW);
+                //N5172b.SetPower(powerSet);
+                System.Threading.Thread.Sleep(2000);
+                N5172b.MODOnOff(1);
+                N5172b.RFOnOff(1);
+            }
+            else if (instrumentVSG == "SMW200A")
+            {
+                smw200a.SetACSInterferenceSignalUpper(RBOffset);
+                //int.TryParse(RBOffset, out int intRBOffset);
+                //if (intRBOffset < 82)
+                //{
+                //    //smw200a.SetRFTrigger(1, 1, TriggerDelay);
+                //    smw200a.SetACSInterferenceSignalLower(RBOffset);
+                //}
+                //else
+                //{
+                //    //smw200a.SetRFTrigger(1, 1, TriggerDelay);
+                //    smw200a.SetACSInterferenceSignalUpper(RBOffset);
+                //}
+                //smw200a.SetACSInterferenceSignal();
+                //System.Threading.Thread.Sleep(2000);
+                //smw200a.SetFreq(2, freqSet);
+                //System.Threading.Thread.Sleep(2000);
+                //smw200a.SetPower(2, powerSet);
+                //System.Threading.Thread.Sleep(500);
+                //smw200a.RFOnOff(2, 1);
+            }
+            else if (instrumentVSG == "SMBV100B")
+            {
+                int.TryParse(RBOffset, out int intRBOffset);
+                if (intRBOffset < 82)
+                {
+                    //smbv100b.SetRFTrigger(1, 1, TriggerDelay);
+                    // smbv100b.SetACSInterferenceSignalLower(RBOffset);
+                }
+                else
+                {
+                    //smbv100b.SetRFTrigger(1, 1, TriggerDelay);
+                    // smbv100b.SetACSInterferenceSignalUpper(RBOffset);
+                }
+                //smw200a.SetACSInterferenceSignal();
+                //System.Threading.Thread.Sleep(2000);
+                //smw200a.SetFreq(2, freqSet);
+                //System.Threading.Thread.Sleep(2000);
+                //smw200a.SetPower(2, powerSet);
+                //System.Threading.Thread.Sleep(500);
+                //smw200a.RFOnOff(2, 1);
+            }
+            else if (instrumentVSG == "M9410A")
+            {
+                m9410a.SetACSInterferenceSignal(freqSet, BW);
+                m9410a.SetPower(powerSet);
+                System.Threading.Thread.Sleep(500);
+                m9410a.MODOnOff(1);
+                m9410a.RFOnOff(1);
+            }
+        }
+
+        public void SetACSLowerWaveform(string powerSet, string freqSet, string RBOffset, string BW, double TriggerDelay)
+        {
+            if (instrumentVSG == "N5182B")
+            {
+                //N5182b.MODOnOff(0);
+                //N5182b.RFOnOff(0);
+                //System.Threading.Thread.Sleep(500);
+                N5182b.SetACSInterferenceSignal(freqSet, BW);
+                N5182b.SetPower(powerSet);
+                System.Threading.Thread.Sleep(4000);
+                N5182b.MODOnOff(1);
+                N5182b.RFOnOff(1);
+            }
+            if (instrumentVSG == "N5172B")
+            {
+                //N5182b.MODOnOff(0);
+                //N5182b.RFOnOff(0);
+                //System.Threading.Thread.Sleep(500);
+                N5172b.SetACSInterferenceSignal(freqSet, BW);
+                //N5172b.SetPower(powerSet);
+                System.Threading.Thread.Sleep(2000);
+                N5172b.MODOnOff(1);
+                N5172b.RFOnOff(1);
+            }
+            else if (instrumentVSG == "SMW200A")
+            {
+                smw200a.SetACSInterferenceSignalLower(RBOffset);
+                //int.TryParse(RBOffset, out int intRBOffset);
+                //if (intRBOffset < 82)
+                //{
+                //    //smw200a.SetRFTrigger(1, 1, TriggerDelay);
+                //    smw200a.SetACSInterferenceSignalLower(RBOffset);
+                //}
+                //else
+                //{
+                //    //smw200a.SetRFTrigger(1, 1, TriggerDelay);
+                //    smw200a.SetACSInterferenceSignalUpper(RBOffset);
+                //}
+                //smw200a.SetACSInterferenceSignal();
+                //System.Threading.Thread.Sleep(2000);
+                //smw200a.SetFreq(2, freqSet);
+                //System.Threading.Thread.Sleep(2000);
+                //smw200a.SetPower(2, powerSet);
+                //System.Threading.Thread.Sleep(500);
+                //smw200a.RFOnOff(2, 1);
+            }
+            else if (instrumentVSG == "SMBV100B")
+            {
+                int.TryParse(RBOffset, out int intRBOffset);
+                if (intRBOffset < 82)
+                {
+                    //smbv100b.SetRFTrigger(1, 1, TriggerDelay);
+                    // smbv100b.SetACSInterferenceSignalLower(RBOffset);
+                }
+                else
+                {
+                    //smbv100b.SetRFTrigger(1, 1, TriggerDelay);
+                    // smbv100b.SetACSInterferenceSignalUpper(RBOffset);
+                }
+                //smw200a.SetACSInterferenceSignal();
+                //System.Threading.Thread.Sleep(2000);
+                //smw200a.SetFreq(2, freqSet);
+                //System.Threading.Thread.Sleep(2000);
+                //smw200a.SetPower(2, powerSet);
+                //System.Threading.Thread.Sleep(500);
+                //smw200a.RFOnOff(2, 1);
+            }
+            else if (instrumentVSG == "M9410A")
+            {
+                m9410a.SetACSInterferenceSignal(freqSet, BW);
+                m9410a.SetPower(powerSet);
+                System.Threading.Thread.Sleep(500);
+                m9410a.MODOnOff(1);
+                m9410a.RFOnOff(1);
+            }
+        }
+
         public void SetACSWaveform(string powerSet, string freqSet, string BW)
         {
             if (instrumentVSG == "N5182B")
@@ -1552,12 +1853,12 @@ namespace _5GAutoTool
                 if (intRBOffset < 82)
                 {
                     //smbv100b.SetRFTrigger(1, 1, TriggerDelay);
-                    smbv100b.SetACSInterferenceSignalLower(RBOffset);
+                    //smbv100b.SetACSInterferenceSignalLower(RBOffset);
                 }
                 else
                 {
                     //smbv100b.SetRFTrigger(1, 1, TriggerDelay);
-                    smbv100b.SetACSInterferenceSignalUpper(RBOffset);
+                    //smbv100b.SetACSInterferenceSignalUpper(RBOffset);
                 }
             }
 
@@ -1662,6 +1963,15 @@ namespace _5GAutoTool
                 m9410a.RFOnOff(1);
             }
         }
+        public void SetNbbISRBOffset(int source, string rbOffset)
+        {
+            if (instrumentVSG == "SMW200A")
+            {
+                smw200a.SetRbOffset(
+                    source.ToString(),
+                    rbOffset);
+            }
+        }
 
         public void SetCWWaveform(string powerSet, string freqSet,int rfonoff)
         {
@@ -1711,6 +2021,11 @@ namespace _5GAutoTool
             {
                 //smw200a.CWSignal(freqSet);
             }
+            else if (instrumentVSG == "SMA100B")
+            {
+                System.Threading.Thread.Sleep(10);                
+                sma100b.SetFreq(freqSet);                
+            }
         }
         public void LogUserCorrectionSGS100A(string isPower, double sFreqChange)
         {
@@ -1719,12 +2034,18 @@ namespace _5GAutoTool
                 sgs100a.LogUserCorrectionSGS100A(isPower, sFreqChange);
             }
         }
+
         public void LogUserCorrectionSMB100A(string isPower, double sFreqChange)
         {
             if (instrumentVSG == "SMB100A")
             {
                 smb100a.LogUserCorrectionSMB100A(isPower, sFreqChange);
             }
+        }
+
+        public void LogUserCorrectionSMA100B(string isPower, double sFreqChange)
+        {
+            sma100b.LogUserCorrectionSMA100B(isPower, sFreqChange);           
         }
         public void SetGeneralIMDWaveformLower(string powerSet, string freqSet, string Bw)
         {
@@ -1842,22 +2163,26 @@ namespace _5GAutoTool
 
                 System.Threading.Thread.Sleep(4000);
             }
+            else if (instrumentVSG == "SMBV100B")
+            {
+
+            }
 
         }
         public void LoadIMDUpper()
         {
-            if (Model == "SMBV100B")
-                smbv100b.LoadIMDUpper();
-            else
-                throw new NotSupportedException("VSG1 is not SMBV100B");
+            //if (Model == "SMBV100B")
+            //    smbv100b.LoadIMDUpper();
+            //else
+            //    throw new NotSupportedException("VSG1 is not SMBV100B");
         }
 
         public void LoadIMDLower()
         {
-            if (Model == "SMBV100B")
-                smbv100b.LoadIMDLower();
-            else
-                throw new NotSupportedException("VSG1 is not SMBV100B");
+            //if (Model == "SMBV100B")
+            //    smbv100b.LoadIMDLower();
+            //else
+            //    throw new NotSupportedException("VSG1 is not SMBV100B");
         }
 
         public void SetNBUpperIMDWaveform(string powerSet, string freqSet, string RBOffset, string Bw)

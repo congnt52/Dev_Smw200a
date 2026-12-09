@@ -1,7 +1,9 @@
 ﻿using _5GAutoTool.Measurements;
+using DocumentFormat.OpenXml.Drawing.Diagrams;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.AccessControl;
 using System.Windows.Forms;
 using Excel = Microsoft.Office.Interop.Excel;
 using Timer = System.Threading.Timer;
@@ -48,6 +50,8 @@ namespace _5GAutoTool
             log.Log(title, LogLevel.DASH);
         }
         int rfonoff = 1;
+        private bool nrbStart = false;
+       
         /// <summary>
         /// THỰC HIỆN CÁC BÀI ĐO CHƯỜNG 7 SỬ DỤNG 1 VSG TẠO TÍN HIỆU WANTED VÀ 1 VSG TẠO TÍN HIỆU NHIỄU
         /// Bao gồm các bài đo: ACS, ICS, NBB, INB, OOB
@@ -129,6 +133,26 @@ namespace _5GAutoTool
                             //26.2.2024 - sua code
                             writeCSVThroughputValue(mode, setPort, wsFreq, wsPowerStr, WsRBOffset, isFreq, isPowerStr, IsRBOffset, throughput, out TP);
                             break;
+                        case "ICS_upper":
+                            vsg2.SetICSUpperWaveform(isPower, isFreq, IsRBOffset, Bandwidth, TriggerDelay);
+                            vsg1.TypeOfSignal = "DFT-s-OFDM";
+                            vsg1.SetICSWaveform(isPower, isFreq, IsRBOffset, Bandwidth, TriggerDelay);
+                            //     vsg1.setParameter(1, wsPower, wsFreq,TriggerDelay); //smw200a 
+                            //  vsg1.setParameter(2, isPower, isFreq,TriggerDelay); //smw200a
+                            bbu.NEW_RXSENS(Bandwidth, WsRBOffset, currPort.StreamIndex, out throughput);
+                            //26.2.2024 - sua code
+                            writeCSVThroughputValue(mode, setPort, wsFreq, wsPowerStr, WsRBOffset, isFreq, isPowerStr, IsRBOffset, throughput, out TP);
+                            break;
+                        case "ICS_lower":
+                            vsg2.SetICSLowerWaveform(isPower, isFreq, IsRBOffset, Bandwidth, TriggerDelay);
+                            vsg1.TypeOfSignal = "DFT-s-OFDM";
+                            vsg1.SetICSWaveform(isPower, isFreq, IsRBOffset, Bandwidth, TriggerDelay);
+                            //     vsg1.setParameter(1, wsPower, wsFreq,TriggerDelay); //smw200a 
+                            //  vsg1.setParameter(2, isPower, isFreq,TriggerDelay); //smw200a
+                            bbu.NEW_RXSENS(Bandwidth, WsRBOffset, currPort.StreamIndex, out throughput);
+                            //26.2.2024 - sua code
+                            writeCSVThroughputValue(mode, setPort, wsFreq, wsPowerStr, WsRBOffset, isFreq, isPowerStr, IsRBOffset, throughput, out TP);
+                            break;
                         case "ACS":
                             vsg1.SetWSACSWaveform(isPower, isFreq, WsRBOffset, Bandwidth, TriggerDelay);
                            vsg2.SetACSWaveform(isPower, isFreq, WsRBOffset, Bandwidth, TriggerDelay);
@@ -139,6 +163,29 @@ namespace _5GAutoTool
                             //26.2.2024 - sua code
                             writeCSVThroughputValue(mode, setPort, wsFreq, wsPowerStr, WsRBOffset, isFreq, isPowerStr, IsRBOffset, throughput, out TP);
                             break;
+
+                        case "ACS_upper":
+                            vsg1.SetWSACSWaveform(isPower, isFreq, WsRBOffset, Bandwidth, TriggerDelay);
+                            vsg2.SetACSUpperWaveform(isPower, isFreq, WsRBOffset, Bandwidth, TriggerDelay);
+                            vsg1.TypeOfSignal = "DFT-s-OFDM";
+                            //   vsg1.setParameter(1, wsPower, wsFreq,TriggerDelay);
+                            //   vsg1.setParameter(2, isPower, isFreq, TriggerDelay);
+                            bbu.NEW_RXSENS(Bandwidth, WsRBOffset, currPort.StreamIndex, out throughput);
+                            //26.2.2024 - sua code
+                            writeCSVThroughputValue(mode, setPort, wsFreq, wsPowerStr, WsRBOffset, isFreq, isPowerStr, IsRBOffset, throughput, out TP);
+                            break;
+
+                        case "ACS_lower":
+                            vsg1.SetWSACSWaveform(isPower, isFreq, WsRBOffset, Bandwidth, TriggerDelay);
+                            vsg2.SetACSLowerWaveform(isPower, isFreq, WsRBOffset, Bandwidth, TriggerDelay);
+                            vsg1.TypeOfSignal = "DFT-s-OFDM";
+                            //   vsg1.setParameter(1, wsPower, wsFreq,TriggerDelay);
+                            //   vsg1.setParameter(2, isPower, isFreq, TriggerDelay);
+                            bbu.NEW_RXSENS(Bandwidth, WsRBOffset, currPort.StreamIndex, out throughput);
+                            //26.2.2024 - sua code
+                            writeCSVThroughputValue(mode, setPort, wsFreq, wsPowerStr, WsRBOffset, isFreq, isPowerStr, IsRBOffset, throughput, out TP);
+                            break;
+
                         case "OOB2": // General OOB; CW target -15 dBm at DUT reference plane
                             {
                                vsg1.SetOOBWaveform(isPower, isFreq, WsRBOffset, Bandwidth, TriggerDelay);
@@ -169,8 +216,7 @@ namespace _5GAutoTool
                                     double.IsInfinity(deltaFoobMHz) ||
                                     deltaFoobMHz < 0)
                                 {
-                                    throw new InvalidOperationException(
-                                        "[OOB2] Invalid Operating Band or Delta Foob configuration.");
+                                    throw new InvalidOperationException("[OOB2] Invalid Operating Band or Delta Foob configuration.");
                                 }
 
                                 double excludeBottomMHz = operatingBottomMHz - deltaFoobMHz;
@@ -178,11 +224,7 @@ namespace _5GAutoTool
 
                                 oobExRange.Add(new string[]
                                 {
-    excludeBottomMHz.ToString(
-        System.Globalization.CultureInfo.InvariantCulture),
-
-    excludeTopMHz.ToString(
-        System.Globalization.CultureInfo.InvariantCulture)
+                                     excludeBottomMHz.ToString(System.Globalization.CultureInfo.InvariantCulture),excludeTopMHz.ToString(System.Globalization.CultureInfo.InvariantCulture)
                                 });
 
                                 Log(string.Format(
@@ -311,9 +353,11 @@ namespace _5GAutoTool
                                     //vsg2.SetIBBWaveform(isPower, isFreq, IsRBOffset, Bandwidth);
                                     vsg1.setParameter(1, wsPower, wsFreq, TriggerDelay); //smw200a
                                     vsg2.setParameter(2, isPower, isFreq, TriggerDelay); //smw200a
-                                    bbu.NEW_RXSENS(Bandwidth, WsRBOffset, out throughput);
-                                    //26.2.2024 - sua code
-                                    writeCSVThroughputValue(mode, setPort, wsFreq, wsPowerStr, WsRBOffset, isFreq, isPowerStr, IsRBOffset, throughput, out TP);
+                            //before change to rxsensv2
+                                   // bbu.NEW_RXSENS(Bandwidth, WsRBOffset, out throughput);
+                                   bbu.NEW_RXSENS(Bandwidth, WsRBOffset, currPort.StreamIndex, out throughput);
+                            //26.2.2024 - sua code
+                            writeCSVThroughputValue(mode, setPort, wsFreq, wsPowerStr, WsRBOffset, isFreq, isPowerStr, IsRBOffset, throughput, out TP);
                                     break;
                                 
                         //measuring INB with TM run continuosly in xx (s)
@@ -324,14 +368,14 @@ namespace _5GAutoTool
                             vsg1.SetIBBWaveform(isPowerStr, isFreq, WsRBOffset, Bandwidth, TriggerDelay);
                             vsg2.TypeOfSignal = "DFT-s-OFDM";
                             vsg1.setParameter(2, isPower, isFreq, TriggerDelay);
-                            //if (vsg1.Model != "SMW200A")
-                            //{
-                            //    vsg2.SetIBBWaveform(isPower, isFreq, IsRBOffset, Bandwidth);
-                            //}
-                            //else
-                            //{
-                            //    vsg2.setParameter(2, isPower, isFreq, TriggerDelay);
-                            //}
+                            if (vsg1.Model != "SMW200A")
+                            {
+                                vsg2.SetIBBWaveform(isPower, isFreq, IsRBOffset, Bandwidth);
+                            }
+                            else
+                            {
+                                vsg2.setParameter(2, isPower, isFreq, TriggerDelay);
+                            }
 
                             //vsg2.setParameter(1, wsPower, wsFreq, TriggerDelay);
                             // Source 2 is set by the sequence at each sweep frequency, with correction.
@@ -343,20 +387,15 @@ namespace _5GAutoTool
 
                         case "NBB":
                             {
+                                string[] rbOffsets = IsRBOffset.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+                                if (rbOffsets.Length == 0)
+                                    rbOffsets = new string[] { "0" };
 
-                                if (vsg1.Model == "SMW200A" &&
-                                    vsg2.Model == "SMW200A" &&
-                                    vsg1.IpAddress == vsg2.IpAddress)
+                                bool isSmbv = vsg1.Model == "SMBV100B" && vsg2.Model == "SMW200A" && vsg1.IpAddress == vsg2.IpAddress;
+                                if ((vsg1.Model == "SMW200A" && vsg2.Model == "SMW200A" && vsg1.IpAddress == vsg2.IpAddress) || isSmbv)
                                 {
-                                    TP = -1;
-
-                                    string[] rbOffsets = IsRBOffset.Split(
-                                        new char[] { ',' },
-                                        StringSplitOptions.RemoveEmptyEntries);
-
-                                    if (rbOffsets.Length == 0)
-                                        rbOffsets = new string[] { "0" };
-
+                                    TP = -1;                           
+                                    
                                     bool testMacStarted = false;
                                     bool startRequested = false;
 
@@ -371,22 +410,92 @@ namespace _5GAutoTool
                                         vsg2.TypeOfSignal = "DFT-s-OFDM_1RB";
 
                                         // 1. Recall state duy nhất một lần.
-                                        if (double.Parse(isFreq) > double.Parse(wsFreq))
+                                        //if (double.Parse(isFreq) > double.Parse(wsFreq))
+                                        //{
+                                        //    vsg1.SetNBBUpperWaveform(
+                                        //        isPowerStr, isFreq,
+                                        //        rbOffsets[0].Trim(), Bandwidth);
+                                        //}
+                                        //else
+                                        //{
+                                        //    vsg1.SetNBBLowerWaveform(
+                                        //        isPowerStr, isFreq,
+                                        //        rbOffsets[0].Trim(), Bandwidth);
+                                        //}
+
+
+                                        bool isUpper =
+                                            double.Parse(isFreq) > double.Parse(wsFreq);
+
+                                        Log($"[NBB] Side = {(isUpper ? "Upper" : "Lower")}");
+
+                                        if (isSmbv)
                                         {
-                                            vsg1.SetNBBUpperWaveform(
-                                                isPowerStr, isFreq,
-                                                rbOffsets[0].Trim(), Bandwidth);
+                                            // Setup Wanted Signal - SMBV100B.
+                                            // Giữ nguyên cách setup của code cũ.
+                                            vsg1.SetWSACSWaveform(
+                                                isPower,
+                                                isFreq,
+                                                WsRBOffset,
+                                                Bandwidth,
+                                                TriggerDelay);
+
+                                            // Setup Interfering Signal - SMW200A.
+                                            if (isUpper)
+                                            {
+                                                vsg2.SetNBBUpperWaveform(
+                                                    isPowerStr,
+                                                    isFreq,
+                                                    rbOffsets[0].Trim(),
+                                                    Bandwidth);
+                                            }
+                                            else
+                                            {
+                                                vsg2.SetNBBLowerWaveform(
+                                                    isPowerStr,
+                                                    isFreq,
+                                                    rbOffsets[0].Trim(),
+                                                    Bandwidth);
+                                            }
+
+                                            // SMBV100B chỉ có một RF Source.
+                                            vsg1.setParameter(
+                                                1, wsPower, wsFreq, TriggerDelay);
                                         }
                                         else
                                         {
-                                            vsg1.SetNBBLowerWaveform(
-                                                isPowerStr, isFreq,
-                                                rbOffsets[0].Trim(), Bandwidth);
+                                            // Giữ nguyên topology SMW200A Dual Source.
+                                            if (isUpper)
+                                            {
+                                                vsg1.SetNBBUpperWaveform(
+                                                    isPowerStr,
+                                                    isFreq,
+                                                    rbOffsets[0].Trim(),
+                                                    Bandwidth);
+                                            }
+                                            else
+                                            {
+                                                vsg1.SetNBBLowerWaveform(
+                                                    isPowerStr,
+                                                    isFreq,
+                                                    rbOffsets[0].Trim(),
+                                                    Bandwidth);
+                                            }
                                         }
 
-                                        // 2. Set Frequency Source 2 duy nhất một lần.
+                                        // Setup RF Source nhiễu.
                                         vsg2.setParameter(
                                             2, isPowerStr, isFreq, TriggerDelay);
+
+                                        // Set RB Offset đầu tiên trước khi chạy TestMAC.
+                                        if (isSmbv)
+                                        {
+                                            vsg2.SetNbbISRBOffset(
+                                                2, rbOffsets[0].Trim());
+                                        }
+
+
+                                    
 
                                         // 3. Start RXSENS_V2 duy nhất một lần.
                                         Log("[NBB] Starting RXSENS_V2");
@@ -417,11 +526,20 @@ namespace _5GAutoTool
 
                                             // Chỉ đổi RB Offset Source 2.
                                             // Không recall lại state.
-                                            vsg2.SetNBBWaveform(
-                                                isPowerStr,
-                                                isFreq,
-                                                rbOffset,
-                                                Bandwidth);
+                                            if (isSmbv)
+                                            {
+                                                // Chỉ thay đổi RB Offset của nhiễu.
+                                                vsg2.SetNbbISRBOffset(2, rbOffset);
+                                            }
+                                            else
+                                            {
+                                                // Giữ nguyên code Dual Source.
+                                                vsg2.SetNBBWaveform(
+                                                    isPowerStr,
+                                                    isFreq,
+                                                    rbOffset,
+                                                    Bandwidth);
+                                            }
 
                                             // Chờ tín hiệu và kết quả đo ổn định.
                                             for (int waited = 0;
@@ -501,43 +619,8 @@ namespace _5GAutoTool
                                     break;
                                 }
 
+                                //TODO: Cap nhat NAB RX SEN V2
                                 bool manualVSG = INB2_MANUAL_VSG;
-
-                                //Log("[NBB] Starting Narrowband Blocking");
-                                //Log($"[NBB] IS Frequency = {isFreq}");
-                                //Log($"[NBB] IS RBOffset = {IsRBOffset}");
-
-                                //vsg2.TypeOfSignal = "DFT-s-OFDM_1RB";
-
-                                //// Try sending instrument commands.
-                                //// Continue DU measurement if VSG is unavailable.
-                                //try
-                                //{
-                                //    vsg1.SetWSACSWaveform(isPower, isFreq, WsRBOffset, Bandwidth, TriggerDelay);
-
-                                //    if (vsg2.Model == "N5172B")
-                                //    {
-                                //        vsg2.SetNBBWaveform(isPowerStr, isFreq, IsRBOffset, Bandwidth);
-                                //    }
-                                //    else
-                                //    vsg1.setParameter(1, wsPower, wsFreq, TriggerDelay);
-
-                                //    vsg2.setParameter(2, isPowerStr, isFreq, TriggerDelay);
-
-                                //    Log("[NBB] Instrument commands completed");
-                                //}
-                                //catch (Exception ex)
-                                //{
-                                //    if (!manualVSG)
-                                //        throw;
-
-                                //    Log("[NBB] Instrument unavailable: " +
-                                //        ex.Message, LogLevel.WARN);
-
-                                //    Log("[NBB] Continuing with DU throughput measurement");
-                                //}
-
-
                                 bool isSmwDualSource =
                                     vsg1.Model == "SMW200A" &&
                                     vsg2.Model == "SMW200A" &&
@@ -546,9 +629,11 @@ namespace _5GAutoTool
                                         vsg1.IpAddress,
                                         vsg2.IpAddress,
                                         StringComparison.OrdinalIgnoreCase);
+                                bool startRequested_v2 = true;
 
                                 try
                                 {
+                                    
                                     if (isSmwDualSource)
                                     {
                                         bool isUpper =
@@ -557,15 +642,13 @@ namespace _5GAutoTool
                                         // Recall state chứa cả WS và IS.
                                         if (isUpper)
                                         {
-                                            vsg1.SetNBBUpperWaveform(
-                                                isPowerStr, isFreq,
-                                                IsRBOffset, Bandwidth);
+                                            vsg1.SetNBBUpperWaveform(isPowerStr, isFreq, IsRBOffset, Bandwidth);
+                                            vsg2.SetNBBUpperWaveform(isPowerStr, isFreq, IsRBOffset, Bandwidth);
                                         }
                                         else
                                         {
-                                            vsg1.SetNBBLowerWaveform(
-                                                isPowerStr, isFreq,
-                                                IsRBOffset, Bandwidth);
+                                            vsg1.SetNBBLowerWaveform(isPowerStr, isFreq, IsRBOffset, Bandwidth);
+                                            vsg2.SetNBBLowerWaveform(isPowerStr, isFreq, IsRBOffset, Bandwidth);    
                                         }
 
                                         // Chỉ thay đổi tần số IS.
@@ -574,22 +657,27 @@ namespace _5GAutoTool
 
                                         Log("[NBB] SMW200A dual-source configured");
                                     }
+                                    else if (double.Parse(isFreq) > double.Parse(wsFreq))
+                                    {
+                                        //vsg1.SetNBBUpperWaveform(isPowerStr, isFreq, IsRBOffset, Bandwidth);
+                                        vsg2.SetNBBUpperWaveform(isPowerStr, isFreq, IsRBOffset, Bandwidth);
+                                        Log("[NBB] Upper NBB configured");
+                                    }
                                     else
                                     {
+                                        //vsg1.SetNBBLowerWaveform(isPowerStr, isFreq, IsRBOffset, Bandwidth);
+                                        vsg2.SetNBBLowerWaveform(isPowerStr, isFreq, IsRBOffset, Bandwidth);
+                                        Log("[NBB] Lower NBB configured");
+                                    }                                  
+                                    {                                        
                                         // Giữ luồng máy đo cũ.
-                                        vsg1.SetWSACSWaveform(
-                                            isPower, isFreq, WsRBOffset,
-                                            Bandwidth, TriggerDelay);
+                                        //vsg1.SetWSACSWaveform(isPower, isFreq, WsRBOffset, Bandwidth, TriggerDelay);
 
-                                        vsg2.SetNBBWaveform(
-                                            isPowerStr, isFreq,
-                                            IsRBOffset, Bandwidth);
+                                        //vsg2.SetNBBWaveform(isPowerStr, isFreq, IsRBOffset, Bandwidth);
 
-                                        vsg1.setParameter(
-                                            1, wsPower, wsFreq, TriggerDelay);
+                                        //vsg1.setParameter(1, wsPower, wsFreq, TriggerDelay);
 
-                                        vsg2.setParameter(
-                                            2, isPowerStr, isFreq, TriggerDelay);
+                                        vsg2.setParameter(2, isPowerStr, isFreq, TriggerDelay);
                                     }
 
                                     Log("[NBB] Instrument commands completed");
@@ -611,31 +699,91 @@ namespace _5GAutoTool
                                 // Keep the original DU measurement flow.
                                 try
                                 {
-                                    Log("[NBB] Starting RXSENS measurement");
+                                   // 3. Start RXSENS_V2 duy nhất một lần.
+                                    Log("[NBB] Starting RXSENS_V2");                                   
 
-                                    bbu.NEW_RXSENS(
+                                    bool testMacStarted_v2 = bbu.STR_RXSENS_V2(
                                         Bandwidth,
                                         WsRBOffset,
-                                        currPort.StreamIndex,
-                                        out throughput);
+                                        currPort.StreamIndex);
+
+                                    if (!testMacStarted_v2)
+                                    {
+                                        throw new InvalidOperationException(
+                                            "[NBB] STR_RXSENS_V2 failed");
+                                    }
+
+                                    // 4. Sweep toàn bộ IS RB Offset.
+                                    foreach (string offset in rbOffsets)
+                                    {
+                                        if (mainForm.measurementBackgroundWorker
+                                            .CancellationPending)
+                                            return;
+
+                                        string rbOffset = offset.Trim();
+
+                                        Log($"[NBB] Set IS RBOffset = {rbOffset}");
+
+                                        // Chỉ đổi RB Offset Source 2.
+                                        // Không recall lại state.
+                                        vsg2.SetNBBWaveform(
+                                            isPowerStr,
+                                            isFreq,
+                                            rbOffset,
+                                            Bandwidth);
+
+                                        // Chờ tín hiệu và kết quả đo ổn định.
+                                        for (int waited = 0;
+                                             waited < 2000;
+                                             waited += 100)
+                                        {
+                                            if (mainForm.measurementBackgroundWorker
+                                                .CancellationPending)
+                                                return;
+
+                                            System.Threading.Thread.Sleep(500);
+                                        }
+
+                                        // 5. Đọc throughput từ tiến trình đang chạy.
+                                        string nbbThroughput = "";
+
+                                        bbu.RXSENS_V2(out nbbThroughput);
+
+                                        double pointTP = GetthroughputFromString(nbbThroughput, setPort);
+
+                                        //if (double.IsNaN(pointTP) || double.IsInfinity(pointTP) || pointTP < 0 || pointTP > 100)
+                                        //{
+                                        //    throw new InvalidOperationException(
+                                        //        $"[NBB] Invalid TP at RBOffset={rbOffset}");
+                                        //}
+                                    }
+                                            
                                     System.Threading.Thread.Sleep(5000);
                                     writeCSVThroughputValue(
                                         mode, setPort, wsFreq, wsPowerStr, WsRBOffset,
                                         isFreq, isPowerStr, IsRBOffset,
                                         throughput, out TP);
                                 }
+                                catch (Exception ex)
+                                {
+                                    TP = -1;
+
+                                    Log("[NBB] ERROR: " + ex.Message,
+                                        LogLevel.ERROR);
+                                }
                                 finally
                                 {
-                                    Log("[NBB] Stopping TRXTEST");
+                                    // 8. Chỉ stop sau khi sweep hoàn thành
+                                    // hoặc khi có lỗi / cancellation.
+                                    if (startRequested_v2)
+                                    {
+                                        Log("[NBB] Stopping RXSENS_V2");
 
-                                    bbu.StopProcess();
-
-                                    Log("[NBB] TRXTEST cleanup requested");
+                                        bbu.STOP_L1TESTMAC();
+                                    }
                                 }
 
-                                Log($"[NBB] Throughput = {TP}");
-
-                                break;
+                                break;                                
                             }
 
 
@@ -1123,11 +1271,11 @@ namespace _5GAutoTool
         #endregion
 
         private void inbMeasurementInSequence(
-    BBU bbu, VSG vsg2, string mode, int setPort, double step, int timeSequence,
-    string wsFreq, string wsPower, string WsRBOffset, string isFreq,
-    string isPower, string IsRBOffset, string isLowerFreqFrom,
-    string isLowerFreqTo, string isUpperFreqFrom, string isUpperFreqTo,
-    string BW, out double TP)
+            BBU bbu, VSG vsg2, string mode, int setPort, double step, int timeSequence,
+            string wsFreq, string wsPower, string WsRBOffset, string isFreq,
+            string isPower, string IsRBOffset, string isLowerFreqFrom,
+            string isLowerFreqTo, string isUpperFreqFrom, string isUpperFreqTo,
+            string BW, out double TP)
         {
             TP = -1;
             double minTP = -1;
@@ -2068,10 +2216,7 @@ namespace _5GAutoTool
         //}
 
         #endregion
-        private void oobMeasurementInSequence(
-    BBU bbu, VSG vsg2, string mode, int setPort, double step, int timeSequence,
-    string wsFreq, string wsPower, string WsRBOffset, string isFreq,
-    string isPower, string IsRBOffset, List<string[]> measRanges,
+        private void oobMeasurementInSequence(BBU bbu, VSG vsg2, string mode, int setPort, double step, int timeSequence,string wsFreq, string wsPower, string WsRBOffset, string isFreq,string isPower, string IsRBOffset, List<string[]> measRanges,
     List<string[]> exceptRanges, string BW, out double TP)
         {
             TP = -1;
@@ -2200,10 +2345,17 @@ namespace _5GAutoTool
                     double freqMHz = cw.Item2 / 1e6;
                     vsg2.SetCWWaveform(isPower, freqText,rfonoff);
                     if (vsg2.Model == "SGS100A")
-                    { vsg2.LogUserCorrectionSGS100A(isPower, cw.Item2); }
+                    {
+                        vsg2.LogUserCorrectionSGS100A(isPower, cw.Item2); 
+                    }
                     else if (vsg2.Model == "SMB100A")
-                    { vsg2.LogUserCorrectionSMB100A(isPower, cw.Item2); }
-                        Log("OOB: CW = " + freqMHz.ToString("F3", culture) + " MHz");
+                    { 
+                        vsg2.LogUserCorrectionSMB100A(isPower, cw.Item2); 
+                    }
+                    else vsg2.LogUserCorrectionSMA100B(isPower, cw.Item2);
+
+                    Log("OOB: CW = " + freqMHz.ToString("F3", culture) + " MHz");
+
                     for (int waited = 0; waited < dwellMs; waited += 500)
                     { if (worker.CancellationPending) return; System.Threading.Thread.Sleep(Math.Min(500, dwellMs - waited)); }
 

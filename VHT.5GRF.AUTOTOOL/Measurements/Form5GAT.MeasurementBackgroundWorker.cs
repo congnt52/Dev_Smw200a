@@ -167,17 +167,7 @@ namespace _5GAutoTool
                         //change node to Run Status
 
                         DialogResult confirm = (DialogResult)this.Invoke(new Func<DialogResult>(() => MessageBox.Show(this, "Bạn đã LOAD state máy đo và ON tín hiệu chưa:\n\n"
-                    + testcaseInTesting.Text
-                    + "\n\nNhấn YES để tiếp tục đo."
-                    + "\nNhấn NO để dừng.",
-                "XÁC NHẬN TRƯỚC KHI ĐO",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question,
-                MessageBoxDefaultButton.Button2
-
-                    )
-                    )
-                    );
+                        + testcaseInTesting.Text + "\n\nNhấn YES để tiếp tục đo." + "\nNhấn NO để dừng.", "XÁC NHẬN TRƯỚC KHI ĐO", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2)));
 
                        // DialogResult confirm = DialogResult.Yes;
                         if (confirm != DialogResult.Yes)
@@ -187,6 +177,7 @@ namespace _5GAutoTool
                             e.Cancel = true;
                             return;
                         }
+
                         testcaseInTesting.Status = TestcaseStatus.Running;
                         ChangeTestcaseNodeStatus(testcaseInTesting.Text, TestcaseStatus.Running);
                         //UpdateNodeStatusToTreeView(testcaseInTesting, trvTestCases.Nodes[0]);
@@ -2731,14 +2722,40 @@ namespace _5GAutoTool
                                     //IS at upper edge
                                     if (measurementBackgroundWorker.CancellationPending) return;
                                     System.Threading.Thread.Sleep(1);
-                                    Measurement.twoVSGMode(VSG1, VSG2, BBU, "ICS", wsOffsetL, isOffsetH, stepdB, attSetVal.ToString(), testingPort, strWSPwr, setFrequency, strISPwr, isFreq, null, null, setBandwidth, wsTrigDelay, out tp);
+
+                                    DialogResult confirmICS1 = (DialogResult)this.Invoke(new Func<DialogResult>(() => MessageBox.Show(this, "Bạn hãy LOAD state cho tín hiệu Wanted Signal tai Offset:\n\n"
+                                    + wsOffsetL + "\n\nNhấn YES để tiếp tục đo." + "\nNhấn NO để dừng.", "XÁC NHẬN TRƯỚC KHI ĐO", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2)));
+
+                                    // DialogResult confirm = DialogResult.Yes;
+                                    if (confirmICS1 != DialogResult.Yes)
+                                    {
+                                        Log("Người dùng chọn NO. Dừng Measurement.", LogLevel.WARN);
+
+                                        e.Cancel = true;
+                                        return;
+                                    }
+
+                                    Measurement.twoVSGMode(VSG1, VSG2, BBU, "ICS_upper", wsOffsetL, isOffsetH, stepdB, attSetVal.ToString(), testingPort, strWSPwr, setFrequency, strISPwr, isFreq, null, null, setBandwidth, wsTrigDelay, out tp);
                                     double tmpTP = tp;
 
                                     //IS at lower edge
                                     LogDashedLine();
                                     if (measurementBackgroundWorker.CancellationPending) return;
                                     System.Threading.Thread.Sleep(1);
-                                    Measurement.twoVSGMode(VSG1, VSG2, BBU, "ICS", wsOffsetH, isOffsetL, stepdB, attSetVal.ToString(), testingPort, strWSPwr, setFrequency, strISPwr, isFreq, null, null, setBandwidth, wsTrigDelay, out tp);
+
+                                    DialogResult confirmICS2 = (DialogResult)this.Invoke(new Func<DialogResult>(() => MessageBox.Show(this, "Bạn hãy LOAD state cho tín hiệu Wanted Signal tai Offset:\n\n"
+                                    + wsOffsetH + "\n\nNhấn YES để tiếp tục đo." + "\nNhấn NO để dừng.", "XÁC NHẬN TRƯỚC KHI ĐO", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2)));
+
+                                    // DialogResult confirm = DialogResult.Yes;
+                                    if (confirmICS2 != DialogResult.Yes)
+                                    {
+                                        Log("Người dùng chọn NO. Dừng Measurement.", LogLevel.WARN);
+
+                                        e.Cancel = true;
+                                        return;
+                                    }
+
+                                    Measurement.twoVSGMode(VSG1, VSG2, BBU, "ICS_lower", wsOffsetH, isOffsetL, stepdB, attSetVal.ToString(), testingPort, strWSPwr, setFrequency, strISPwr, isFreq, null, null, setBandwidth, wsTrigDelay, out tp);
                                     tp = Math.Min(tmpTP, tp);
                                     if (tp >= 95 & tp <= 100)
                                     {
@@ -2826,7 +2843,7 @@ namespace _5GAutoTool
 
                                     if (measurementBackgroundWorker.CancellationPending) return;
                                     System.Threading.Thread.Sleep(1);
-                                    Measurement.twoVSGMode(VSG1, VSG2, BBU, "ACS", wsOffsetR, IS1RBOffsetR, stepdB, attSetVal.ToString(), testingPort, wsPower, setFrequency, isPower, isFreqUpper, null, null, setBandwidth, wsTrigDelay, out tp);
+                                    Measurement.twoVSGMode(VSG1, VSG2, BBU, "ACS_upper", wsOffsetR, IS1RBOffsetR, stepdB, attSetVal.ToString(), testingPort, wsPower, setFrequency, isPower, isFreqUpper, null, null, setBandwidth, wsTrigDelay, out tp);
                                     dataACS[testingPort - 1, 0, 2] = tp.ToString();
 
                                     //lower
@@ -2847,7 +2864,7 @@ namespace _5GAutoTool
                                     if (measurementBackgroundWorker.CancellationPending) return;
                                     System.Threading.Thread.Sleep(1);
 
-                                    Measurement.twoVSGMode(VSG1, VSG2, BBU, "ACS", wsOffsetL, IS1RBOffsetL, stepdB, attSetVal.ToString(), testingPort, wsPower, setFrequency, isPower, isFreqLower, null, null, setBandwidth, wsTrigDelay, out tp);
+                                    Measurement.twoVSGMode(VSG1, VSG2, BBU, "ACS_lower", wsOffsetL, IS1RBOffsetL, stepdB, attSetVal.ToString(), testingPort, wsPower, setFrequency, isPower, isFreqLower, null, null, setBandwidth, wsTrigDelay, out tp);
                                     dataACS[testingPort - 1, 1, 2] = tp.ToString();
 
                                     if (double.Parse(dataACS[testingPort - 1, 0, 2]) > double.Parse(dataACS[testingPort - 1, 1, 2]))
@@ -3092,33 +3109,58 @@ namespace _5GAutoTool
 
                                         minTP = Math.Min(minTP, tp);
                                     }
-                                    else if (arrRBoffsetR.Length > 0)
+                                    //else if (arrRBoffsetR.Length > 0)
+                                    //{
+                                    //    for (int step1NBB = 0; step1NBB < arrRBoffsetR.Length; step1NBB++)
+                                    //    {
+                                    //        if (measurementBackgroundWorker.CancellationPending) return;
+                                    //        LogDashedLine();
+                                    //        System.Threading.Thread.Sleep(1);
+                                    //        Log($"Set IS RBOffset at position:{arrRBoffsetR[step1NBB]}");
+                                    //        Measurement.twoVSGMode(VSG1, VSG2, BBU, "NBB", wsRbOffset, arrRBoffsetR[step1NBB], stepdB, attSetVal.ToString(), testingPort, wsPower, setFrequency, isPower, isFreqUpper, null, null, setBandwidth, wsTrigDelay, out tp);
+                                    //        minTP = Math.Min(minTP, tp);
+                                    //    }
+                                    //}
+                                    //else
+                                    //{
+                                    //    if (measurementBackgroundWorker.CancellationPending) return;
+                                    //    System.Threading.Thread.Sleep(1);
+                                    //    Measurement.twoVSGMode(VSG1, VSG2, BBU, "NBB", wsRbOffset, "0", stepdB, attSetVal.ToString(), testingPort, wsPower, setFrequency, isPower, isFreqUpper, null, null, setBandwidth, wsTrigDelay, out tp);
+                                    //    minTP = Math.Min(minTP, tp);
+                                    //}
 
-
-
-                                        //if (arrRBoffsetR.Length > 0)
+                                    if (measurementBackgroundWorker.CancellationPending) return;
+                                    System.Threading.Thread.Sleep(1);
+                                    if (VSG1.Model == "SMBV100B" &&
+                                        VSG2.Model == "SMW200A" &&
+                                         VSG1.IpAddress != VSG2.IpAddress)
                                     {
-                                        for (int step1NBB = 0; step1NBB < arrRBoffsetR.Length; step1NBB++)
+                                        string rbOffsetsUpper = arrRBoffsetR.Length > 0
+                                            ? string.Join(",", arrRBoffsetR)
+                                            : "0";
+                                        Log($"[NBB] Upper IS Rboffsets: {rbOffsetsUpper}");
+                                        Measurement.twoVSGMode(VSG1, VSG2, BBU, "NBB", wsRbOffset, rbOffsetsUpper, stepdB, attSetVal.ToString(), testingPort, wsPower, setFrequency, isPower, isFreqUpper, null, null, setBandwidth, wsTrigDelay, out tp);
+
+                                    }
+                                    else
+                                    {
+                                        string[] offsetRbs = arrRBoffsetR.Length > 0
+                                            ? arrRBoffsetR
+                                            : new string[] { "0" };
+                                        foreach (string rbOffset in offsetRbs)
                                         {
                                             if (measurementBackgroundWorker.CancellationPending) return;
                                             LogDashedLine();
                                             System.Threading.Thread.Sleep(1);
-                                            Log($"Set IS RBOffset at position:{arrRBoffsetR[step1NBB]}");
-                                            Measurement.twoVSGMode(VSG1, VSG2, BBU, "NBB", wsRbOffset, arrRBoffsetR[step1NBB], stepdB, attSetVal.ToString(), testingPort, wsPower, setFrequency, isPower, isFreqUpper, null, null, setBandwidth, wsTrigDelay, out tp);
+                                            Log($"[NBB] Set IS RBOffset at position: {rbOffset}");
+                                            Measurement.twoVSGMode(VSG1, VSG2, BBU, "NBB", wsRbOffset, rbOffset, stepdB, attSetVal.ToString(), testingPort, wsPower, setFrequency, isPower, isFreqUpper, null, null, setBandwidth, wsTrigDelay, out tp);
                                             minTP = Math.Min(minTP, tp);
                                         }
                                     }
-                                    else
-                                    {
-                                        if (measurementBackgroundWorker.CancellationPending) return;
-                                        System.Threading.Thread.Sleep(1);
-                                        Measurement.twoVSGMode(VSG1, VSG2, BBU, "NBB", wsRbOffset, "0", stepdB, attSetVal.ToString(), testingPort, wsPower, setFrequency, isPower, isFreqUpper, null, null, setBandwidth, wsTrigDelay, out tp);
-                                        minTP = Math.Min(minTP, tp);
-                                    }
 
-                                    //Measurement.twoVSGMode(VSG1, VSG2, BBU, "NBB", measClause[i, 6], "0", double.Parse(measClause[i, 7]), arrAttUL[j], (j + 1), wsPower, setFrequency, isPower, isFreqUpper, null, null, out tp);
-                                    //dataNBB[j, 0, 2] = tp.ToString();
-                                    dataNBB[testingPort - 1, 0, 2] = minTP.ToString();
+                                        //Measurement.twoVSGMode(VSG1, VSG2, BBU, "NBB", measClause[i, 6], "0", double.Parse(measClause[i, 7]), arrAttUL[j], (j + 1), wsPower, setFrequency, isPower, isFreqUpper, null, null, out tp);
+                                        //dataNBB[j, 0, 2] = tp.ToString();
+                                        dataNBB[testingPort - 1, 0, 2] = minTP.ToString();
 
                                     if (measurementBackgroundWorker.CancellationPending) return;
                                     System.Threading.Thread.Sleep(1);
@@ -3169,26 +3211,55 @@ namespace _5GAutoTool
 
                                         minTP = Math.Min(minTP, tp);
                                     }
-                                    else if (arrRBoffsetL.Length > 0)
+                                    //else if (arrRBoffsetL.Length > 0)
 
-                                      //  if (arrRBoffsetL.Length > 0)
+                                    //  //  if (arrRBoffsetL.Length > 0)
+                                    //{
+                                    //    for (int step2NBB = 0; step2NBB < arrRBoffsetL.Length; step2NBB++)
+                                    //    {
+                                    //        if (measurementBackgroundWorker.CancellationPending) return;
+                                    //        LogDashedLine();
+                                    //        System.Threading.Thread.Sleep(1);
+                                    //        Log($"Set IS RBOffset at position:{arrRBoffsetL[step2NBB]}");
+                                    //        Measurement.twoVSGMode(VSG1, VSG2, BBU, "NBB", wsRbOffset, arrRBoffsetL[step2NBB], stepdB, attSetVal.ToString(), testingPort, wsPower, setFrequency, isPower, isFreqLower, null, null, setBandwidth, wsTrigDelay, out tp);
+                                    //        minTP = Math.Min(minTP, tp);
+                                    //    }
+                                    //}
+                                    //else
+                                    //{
+                                    //    if (measurementBackgroundWorker.CancellationPending) return;
+                                    //    System.Threading.Thread.Sleep(1);
+                                    //    Measurement.twoVSGMode(VSG1, VSG2, BBU, "NBB", wsRbOffset, "0", stepdB, attSetVal.ToString(), testingPort, wsPower, setFrequency, isPower, isFreqLower, null, null, setBandwidth, wsTrigDelay, out tp);
+                                    //    minTP = Math.Min(minTP, tp);
+                                    //}
+
+                                    if (measurementBackgroundWorker.CancellationPending) return;
+                                    System.Threading.Thread.Sleep(1);
+                                    if (VSG1.Model == "SMBV100B" &&
+                                        VSG2.Model == "SMW200A" &&
+                                         VSG1.IpAddress != VSG2.IpAddress)
                                     {
-                                        for (int step2NBB = 0; step2NBB < arrRBoffsetL.Length; step2NBB++)
+                                        string rbOffsetsLower = arrRBoffsetL.Length > 0
+                                            ? string.Join(",", arrRBoffsetL)
+                                            : "0";
+                                        Log($"[NBB] Lower IS Rboffsets: {rbOffsetsLower}");
+                                        Measurement.twoVSGMode(VSG1, VSG2, BBU, "NBB", wsRbOffset, rbOffsetsLower, stepdB, attSetVal.ToString(), testingPort, wsPower, setFrequency, isPower, isFreqLower, null, null, setBandwidth, wsTrigDelay, out tp);
+
+                                    }
+                                    else
+                                    {
+                                        string[] offsetRbs = arrRBoffsetL.Length > 0
+                                            ? arrRBoffsetL
+                                            : new string[] { "0" };
+                                        foreach (string rbOffset in offsetRbs)
                                         {
                                             if (measurementBackgroundWorker.CancellationPending) return;
                                             LogDashedLine();
                                             System.Threading.Thread.Sleep(1);
-                                            Log($"Set IS RBOffset at position:{arrRBoffsetL[step2NBB]}");
-                                            Measurement.twoVSGMode(VSG1, VSG2, BBU, "NBB", wsRbOffset, arrRBoffsetL[step2NBB], stepdB, attSetVal.ToString(), testingPort, wsPower, setFrequency, isPower, isFreqLower, null, null, setBandwidth, wsTrigDelay, out tp);
+                                            Log($"[NBB] Set IS RBOffset at position: {rbOffset}");
+                                            Measurement.twoVSGMode(VSG1, VSG2, BBU, "NBB", wsRbOffset, rbOffset, stepdB, attSetVal.ToString(), testingPort, wsPower, setFrequency, isPower, isFreqLower, null, null, setBandwidth, wsTrigDelay, out tp);
                                             minTP = Math.Min(minTP, tp);
                                         }
-                                    }
-                                    else
-                                    {
-                                        if (measurementBackgroundWorker.CancellationPending) return;
-                                        System.Threading.Thread.Sleep(1);
-                                        Measurement.twoVSGMode(VSG1, VSG2, BBU, "NBB", wsRbOffset, "0", stepdB, attSetVal.ToString(), testingPort, wsPower, setFrequency, isPower, isFreqLower, null, null, setBandwidth, wsTrigDelay, out tp);
-                                        minTP = Math.Min(minTP, tp);
                                     }
 
                                     //Measurement.twoVSGMode(VSG1, VSG2, BBU, "NBB", measClause[i, 6], "99", double.Parse(measClause[i, 7]), arrAttUL[j], (j + 1), wsPower, setFrequency, isPower, isFreqLower, null, null, out tp);
@@ -3584,17 +3655,19 @@ namespace _5GAutoTool
 
                                     }
 
+                                    // IS Upper
+
                                     if (measurementBackgroundWorker.CancellationPending) return;
                                     System.Threading.Thread.Sleep(1);
                                     //Measurement.threeVSGMode(VSG1, VSG2, VSG3, BBU, "GenIMD", wsOffsetR, IS1RBOffsetR, stepdB, attSetVal.ToString(), testingPort, wsPower, setFrequency, isPower, isFreqUpper, cwFreqUpper, setBandwidth, out tp);
                                     //dataRXIMD[0, testingPort - 1, 0, 2] = tp.ToString();
                                     Measurement.threeVSGMode(
-    VSG1, VSG2, VSG3, BBU,
-    "GenIMD", wsOffsetR, IS1RBOffsetR,
-    stepdB, attSetVal.ToString(),
-    testingPort, wsPower, setFrequency,
-    isPower, isFreqUpper, cwFreqUpper,
-    setBandwidth, rf,out tp);
+                                    VSG1, VSG2, VSG3, BBU,
+                                    "GenIMD", wsOffsetR, IS1RBOffsetR,
+                                    stepdB, attSetVal.ToString(),
+                                    testingPort, wsPower, setFrequency,
+                                    isPower, isFreqUpper, cwFreqUpper,
+                                    setBandwidth, rf,out tp);
 
                                     double genImdUpperTP = tp;
 
@@ -3607,6 +3680,7 @@ namespace _5GAutoTool
 
                                     if (measurementBackgroundWorker.CancellationPending) return;
                                     System.Threading.Thread.Sleep(1);
+
                                     if ((VSG2 != null) && (VSG3 != null))
                                     {
                                         VSG2.Alias = "IS";
@@ -3628,6 +3702,7 @@ namespace _5GAutoTool
 
                                     }
 
+                                    // IS lower
                                     if (measurementBackgroundWorker.CancellationPending) return;
                                     System.Threading.Thread.Sleep(1);
                                     //Measurement.threeVSGMode(VSG1, VSG2, VSG3, BBU, "GenIMD", wsOffsetL, IS1RBOffsetL, stepdB, attSetVal.ToString(), testingPort, wsPower, setFrequency, isPower, isFreqLower, cwFreqLower, setBandwidth, out tp);
@@ -3656,13 +3731,7 @@ namespace _5GAutoTool
                                     //dataRXIMD[0, testingPort - 1, 0, 1] = DateTime.Now.ToString("hh:mm:ss");  // 2 Testing Time
                                     //dataRXIMD[0, testingPort - 1, 0, 2] = tp.ToString();     // 3 Reading Value
                                     //dataRXIMD[0, testingPort - 1, 0, 3] = result;     // 4 Reading Value
-                                    Measurement.threeVSGMode(
-    VSG1, VSG2, VSG3, BBU,
-    "GenIMD", wsOffsetL, IS1RBOffsetL,
-    stepdB, attSetVal.ToString(),
-    testingPort, wsPower, setFrequency,
-    isPower, isFreqLower, cwFreqLower,
-    setBandwidth,rf, out tp);
+                                    Measurement.threeVSGMode(VSG1, VSG2, VSG3, BBU, "GenIMD", wsOffsetL, IS1RBOffsetL, stepdB, attSetVal.ToString(), testingPort, wsPower, setFrequency, isPower, isFreqLower, cwFreqLower, setBandwidth,rf, out tp);
 
                                     double genImdLowerTP = tp;
 
@@ -4029,12 +4098,12 @@ namespace _5GAutoTool
                                 //portResult.Values["RESULT"] = tp.ToString(
                                 //    System.Globalization.CultureInfo.InvariantCulture);
                                 portResult.Values["RESULT"] =
-    (testcaseInTesting.Text == "General intermodulation" ||
-     testcaseInTesting.Text == "Narrow-band intermodulation") &&
-    double.IsNaN(tp)
-        ? "NOT MEASURED"
-        : tp.ToString(
-            System.Globalization.CultureInfo.InvariantCulture);
+                                (testcaseInTesting.Text == "General intermodulation" ||
+                                 testcaseInTesting.Text == "Narrow-band intermodulation") &&
+                                double.IsNaN(tp)
+                                    ? "NOT MEASURED"
+                                    : tp.ToString(
+                                        System.Globalization.CultureInfo.InvariantCulture);
                                 portResult.Values["TEST TIME"] =
                                     DateTime.Now.ToString("HH:mm:ss");
 

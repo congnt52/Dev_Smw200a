@@ -73,7 +73,7 @@ namespace _5GAutoTool
                 {
                     if (mode == "SEN")
                     {
-                        vsg1.SetPsenWaveform(tmpPowerThreshold.ToString(), setFreq, RBOffset, Bandwidth, TriggerDelay);
+                        vsg1.SetPsenWaveform(tmpPowerThreshold.ToString(), setFreq, RBOffset, Bandwidth, TriggerDelay);                        
                     }
                     else if (mode == "DR")
                     {
@@ -280,28 +280,102 @@ namespace _5GAutoTool
         // TODO: GetThroughput with RBOffset, Bandwidth
 
         //071226-Before change code rxsens_v2 SENS,ICS,ACS,NRB
+        //public string GetThroughput(BBU bbu, string mode, string RBoffset, int setPort, string Bandwidth)
+        //{
+        //    string throughput = "";
+        //    try
+        //    {
+        //        if (mode == "SEN")
+        //        {
+        //            bbu.NEW_RXSENS(Bandwidth, RBoffset,setPort, out throughput);
+        //        }
+        //        else if (mode == "DR")
+        //        {
+        //            bbu.NEW_RXDYN(Bandwidth, RBoffset, out throughput);
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        Log($"Cannot get throughput! {ex.Message}", LogLevel.ERROR);
+        //        throw;
+        //    }
+        //    return throughput;
+        //}
+
         public string GetThroughput(BBU bbu, string mode, string RBoffset, int setPort, string Bandwidth)
         {
             string throughput = "";
+            bool startRequested = false;
+
             try
             {
                 if (mode == "SEN")
                 {
-                    bbu.NEW_RXSENS(Bandwidth, RBoffset,setPort, out throughput);
+                    if (mainForm.measurementBackgroundWorker.CancellationPending)
+                        return "";
+
+                    startRequested = true;
+
+                    bool started = bbu.STR_RXSENS_V2(Bandwidth, RBoffset, setPort);
+
+                    if (!started)
+                    {
+                        Log("[SEN] Cannot start RXSENS_V2",
+                            LogLevel.ERROR);
+                        return "";
+                    }
+
+                    for (int attempt = 0; attempt < 3; attempt++)
+                    {
+                        for (int waited = 0; waited < 10000; waited += 500)
+                        {
+                            if (mainForm.measurementBackgroundWorker.CancellationPending)
+                                return "";
+
+                            Thread.Sleep(500);
+                        }
+
+                        throughput = "";
+                        bbu.RXSENS_V2(out throughput);
+
+                        if (double.TryParse(
+                            throughput,
+                            System.Globalization.NumberStyles.Float,
+                            System.Globalization.CultureInfo.InvariantCulture,
+                            out double tp)
+                            && tp >= 0 && tp <= 100)
+                        {
+                            Log($"[SEN] TP = {tp}%");
+                            return throughput;
+                        }
+
+                        throughput = "";
+                    }
+
+                    Log("[SEN] Cannot read valid TP", LogLevel.ERROR);
                 }
                 else if (mode == "DR")
                 {
-                    bbu.NEW_RXDYN(Bandwidth, RBoffset, out throughput);
+                    bbu.NEW_RXDYN(
+                        Bandwidth, RBoffset, out throughput);
                 }
             }
             catch (Exception ex)
             {
-                Log($"Cannot get throughput! {ex.Message}", LogLevel.ERROR);
-                throw;
+                throughput = "";
+                Log($"Cannot get throughput! {ex.Message}",
+                    LogLevel.ERROR);
             }
+            finally
+            {
+                if (startRequested)
+                {
+                    bbu.STOP_L1TESTMAC();
+                }
+            }
+
             return throughput;
         }
-
         // TODO: Get throughput many times with RBOffset
         public void GetThroughputNtime(BBU bbu, string mode, string RBoffset, int setPort, int repeatNumber, out double TP)
         {

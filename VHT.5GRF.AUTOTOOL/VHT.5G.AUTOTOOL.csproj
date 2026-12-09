@@ -265,6 +265,7 @@
     <Compile Include="Instruments\VSG\VSG_Instruments\M9140a.cs" />
     <Compile Include="Instruments\VSG\VSG_Instruments\N5173B.cs" />
     <Compile Include="Instruments\VSG\VSG_Instruments\N5172B.cs" />
+    <Compile Include="Instruments\VSG\VSG_Instruments\SMA100B.cs" />
     <Compile Include="Instruments\VSG\VSG_Instruments\SMB100A.cs" />
     <Compile Include="Instruments\VSG\VSG_Instruments\SGS100A.cs" />
     <Compile Include="Instruments\VSG\VSG_Instruments\SMBV100B.cs" />

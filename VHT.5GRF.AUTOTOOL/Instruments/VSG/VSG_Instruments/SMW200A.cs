@@ -506,7 +506,7 @@ namespace _5GAutoTool
         public void SetInbandBlockingSignalLower()
         {
             PresetSmw200a();
-            string path = "/var/user/congnt52/50MHz/IBB_low.savrcltxt";
+            string path = "/var/user/VHT-32T-n40-QC128/IBB_low.savrcltxt";
             string cmd = $":SYST:RCL '{path}'";
 
             if (!SendCmdStatusIBB(cmd))
@@ -524,7 +524,7 @@ namespace _5GAutoTool
         public void SetInbandBlockingSignalUpper()
         {
             PresetSmw200a();
-            string path = "/var/user/congnt52/50MHz/IBB_high.savrcltxt";
+            string path = "/var/user/VHT-32T-n40-QC128/IBB_high.savrcltxt";
             string cmd = $":SYST:RCL '{path}'";
 
             if (!SendCmdStatusIBB(cmd))
@@ -561,7 +561,6 @@ namespace _5GAutoTool
                 Log($"ERROR: {Alias} SMW load file fail", LogLevel.ERROR);
             }
         }
-
 
         public void NarrowbandLowerBlockingSignal(string rbOffset)
         {
@@ -689,7 +688,7 @@ namespace _5GAutoTool
 
         public void GeneralIMDSignalLower()
         {
-            string path = "/var/user/congnt52/50MHz/GeneralIMD_low.savrcltxt";
+            string path = "/var/user/VHT-32T-n40-QC128/GeneralIMD_low.savrcltxt";
 
             string cmd = $":SYST:RCL '{path}'";
 
@@ -720,7 +719,7 @@ namespace _5GAutoTool
 
         public void GeneralIMDSignalUpper()
         {
-            string path = "/var/user/congnt52/50MHz/GeneralIMD_high.savrcltxt";
+            string path = "/var/user/VHT-32T-n40-QC128/GeneralIMD_high.savrcltxt";
 
             string cmd = $":SYST:RCL '{path}'";
 
@@ -750,7 +749,7 @@ namespace _5GAutoTool
 
         public void NarrowBandUpperIMDSignal()
         {
-            string path = "/var/user/congnt52/50MHz/NRBIMD_high.savrcltxt";
+            string path = "/var/user/VHT-32T-n40-QC128/NRBIMD_high.savrcltxt";
 
             string cmd = $":SYST:RCL '{path}'";
 
@@ -780,7 +779,7 @@ namespace _5GAutoTool
 
         public void NarrowBandLowerIMDSignal()
         {
-            string path = "/var/user/congnt52/50MHz/NRBIMD_low.savrcltxt";
+            string path = "/var/user/VHT-32T-n40-QC128/NRBIMD_low.savrcltxt";
 
             string cmd = $":SYST:RCL '{path}'";
 

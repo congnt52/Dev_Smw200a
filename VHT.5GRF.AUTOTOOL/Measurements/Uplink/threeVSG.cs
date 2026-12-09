@@ -75,8 +75,9 @@ namespace _5GAutoTool
             double _cwATT = vsg3.AttenuatorLevel;
             //vsg1.SetWSIMD(wsPowerStr, isFreq, IsRBOffset, Bandwidth);
             Log($"{vsg1.Name}: Expected Power Level={_wsPower} dBm");
-          Log($"{vsg2.Name}: Expected Power Level={_isPower} dBm");
-           Log($"{vsg3.Name}: Expected Power Level={_cwPower} dBm");
+            Log($"{vsg2.Name}: Expected Power Level={_isPower} dBm");
+            Log($"{vsg3.Name}: Expected Power Level={_cwPower} dBm");
+
             // vsg1.SetWSACSWaveform(wsPowerStr, wsFreq, WsRBOffset, Bandwidth);
             // vsg1.SetWSIMD(wsPowerStr, wsFreq, WsRBOffset, Bandwidth);
            // vsg1.SetWSACSWaveform(wsPowerStr, wsFreq, WsRBOffset, Bandwidth);
@@ -84,11 +85,7 @@ namespace _5GAutoTool
             string isPower = (_isPower + _isATT).ToString(); //công suất tai cong output cua VSG2 IS
             // Set cw power to VSG3
             string cwPower = (_cwPower + _cwATT).ToString();
-            bool isSmwDualSource =
-    vsg1.Model == "SMW200A" &&
-    vsg2.Model == "SMW200A" &&
-    !string.IsNullOrWhiteSpace(vsg1.IpAddress) &&
-    vsg1.IpAddress == vsg2.IpAddress;
+            bool isSmwDualSource = vsg1.Model == "SMW200A" && vsg2.Model == "SMW200A" && !string.IsNullOrWhiteSpace(vsg1.IpAddress) && vsg1.IpAddress == vsg2.IpAddress;
             try
             {
                 if (mainForm.measurementBackgroundWorker.CancellationPending)
@@ -100,9 +97,7 @@ namespace _5GAutoTool
                         : "LOWER";
 
                 Log($"[{mode}] PORT{setPort} {direction}: START");
-                if (isSmwDualSource &&
-    mode == "GenIMD" &&
-    direction == "UPPER")
+                if (isSmwDualSource && mode == "GenIMD" && direction == "UPPER")
                 {
                     Log("[GenIMD] Cleaning previous OAM process");
 
@@ -118,6 +113,7 @@ namespace _5GAutoTool
 
                     Log("[GenIMD] OAM cleanup requested");
                 }
+
                 Log($"[{mode}] WS={wsFreq} Hz, " +
                     $"IS={isFreq} Hz, CW={cwFreq} Hz");
 
@@ -204,20 +200,16 @@ namespace _5GAutoTool
                         if (mode == "GenIMD")
                         {
                             if (direction == "UPPER")
-                                vsg1.SetGeneralIMDWaveformUpper(
-                                    isPower, isFreq, Bandwidth);
+                                vsg1.SetGeneralIMDWaveformUpper(isPower, isFreq, Bandwidth);
                             else
-                                vsg1.SetGeneralIMDWaveformLower(
-                                    isPower, isFreq, Bandwidth);
+                                vsg1.SetGeneralIMDWaveformLower(isPower, isFreq, Bandwidth);
                         }
                         else if (mode == "NBIMD")
                         {
                             if (direction == "UPPER")
-                                vsg1.SetNBUpperIMDWaveform(
-                                    isPower, isFreq, IsRBOffset, Bandwidth);
+                                vsg1.SetNBUpperIMDWaveform(isPower, isFreq, IsRBOffset, Bandwidth);
                             else
-                                vsg1.SetNBLowerIMDWaveform(
-                                    isPower, isFreq, IsRBOffset, Bandwidth);
+                                vsg1.SetNBLowerIMDWaveform(isPower, isFreq, IsRBOffset, Bandwidth);
                         }
 
                         Log($"[{mode}] SMW200A Source 1 WS, Source 2 IS");

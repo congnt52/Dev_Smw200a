@@ -253,13 +253,7 @@ namespace _5GAutoTool
                     return;
                 }
                 double requiredSetPower = standardPower + correction;
-                smb100a.WriteString($":SOUR:POW:LEV:IMM:AMPL {requiredSetPower}", true);
-                
-              //  Log(string.Format(System.Globalization.CultureInfo.InvariantCulture,
-              //      "[OOB] CW={0:F3} MHz | Standard={1:F3} dBm | UCOR={2:+0.000;-0.000;0.000} dB | Required SGS Set={3:F3} dBm | Current commanded Level={4:F3} dBm",
-               //     sFreqChange / 1e6, standardPower, correction, requiredSetPower, standardPower));
-                // IMPORTANT: Query/log only. Current SetCWWaveform(isPower, ...)
-                // still sets 'isPower' directly, NOT 'requiredSetPower'.
+                smb100a.WriteString($":SOUR:POW:LEV:IMM:AMPL {requiredSetPower}", true);            
             }
             catch (Exception e)
             {
@@ -270,8 +264,7 @@ namespace _5GAutoTool
         {
             try
             {
-                smb100a.WriteString(
-    $":OUTP:STAT {ON_OFF};*OPC?", true);
+                smb100a.WriteString($":OUTP:STAT {ON_OFF};*OPC?", true);
 
                 double response = smb100a.ReadNumber();
                 if (response == 1)

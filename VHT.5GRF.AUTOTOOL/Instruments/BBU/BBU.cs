@@ -159,11 +159,54 @@
         {
             NEW_RXSENS(Bandwidth, RBOffset, 1, out TP);
         }
-      
-        public void NEW_RXSENS(string Bandwidth, string RbOffset, int streamIndex, out string TP)
+
+        //before change to Rx_senv2
+        public void NEW_RXSENS1(string Bandwidth, string RbOffset, int streamIndex, out string TP)
         {
             oam.NEW_RXSENS(Bandwidth, RbOffset, streamIndex, out TP);
         }
+
+
+        public void NEW_RXSENS(string Bandwidth,
+            string RbOffset, int streamIndex, out string TP)
+        {
+            TP = "";
+
+            try
+            {
+                bool started = STR_RXSENS_V2(
+                    Bandwidth, RbOffset, streamIndex);
+
+                if (!started)
+                    return;
+
+                for (int attempt = 0; attempt < 3; attempt++)
+                {
+                    System.Threading.Thread.Sleep(3000); 
+
+                    TP = "";
+
+                    RXSENS_V2(out TP);
+
+                    if (double.TryParse(
+                        TP,
+                        System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture,
+                        out double tpValue)
+                        && tpValue >= 0 && tpValue <= 100)
+                    {
+                        return;
+                    }
+
+                    TP = "";
+                }
+            }
+            finally
+            {
+                STOP_L1TESTMAC();
+            }
+        }
+
         public void RXDYN(int port, out string TP)
         {
             oam.RXDYN(port, out TP);
