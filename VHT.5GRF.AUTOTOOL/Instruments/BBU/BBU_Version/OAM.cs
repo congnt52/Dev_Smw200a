@@ -189,6 +189,75 @@ namespace _5GAutoTool
                 Log("OAM Exception: " + e.Message, LogLevel.ERROR);
             }
         }
+        //    public void connection(
+        //string host, int port, out bool flagConnected)
+        //    {
+        //        flagConnected = false;
+
+        //        try
+        //        {
+        //            if (oam != null)
+        //            {
+        //                oam.Dispose();
+        //                oam = null;
+        //            }
+
+        //            oam = OamCommunicator.GetInstance(host, port);
+
+        //            oam.Connect();
+
+        //            flagConnected = oam.IsConnected;
+        //        }
+        //        catch (Exception e)
+        //        {
+        //            Log("OAM Exception: " + e.Message,
+        //                LogLevel.ERROR);
+        //        }
+        //    }
+        private void ExecuteCheckedV2(string cli)
+        {
+            try
+            {
+                if (oam == null || !oam.IsConnected)
+                {
+                    throw new InvalidOperationException(
+                        "OAM is not connected.");
+                }
+
+                oam.Send(cli);
+
+                var header = new OamHeader();
+
+                var response = oam.Receive(header);
+
+                if (string.IsNullOrWhiteSpace(response))
+                {
+                    throw new Exception(
+                        "Empty OAM response.");
+                }
+
+                var json =
+                    Newtonsoft.Json.Linq.JObject.Parse(response);
+
+                if (!int.TryParse(
+                    json["status"]?.ToString(),
+                    out int status) ||
+                    status != 0)
+                {
+                    throw new Exception(
+                        "OAM command failed: " + response);
+                }
+
+                Log("[V2][OAM] Command completed: " + cli);
+            }
+            catch (Exception ex)
+            {
+                Log("[V2][OAM] " + ex.Message,
+                    LogLevel.ERROR);
+
+                throw;
+            }
+        }
         public void cliCommand(string cli)
         {
             try
@@ -916,8 +985,16 @@ namespace _5GAutoTool
                 Log("OAM Exception: " + e.Message, LogLevel.ERROR);
             }
         }
-        public void STPTRX()
+        public void STPTRX(bool strict = false)
         {
+            if (strict)
+            {
+                ExecuteCheckedV2(
+                    "STP TRXTEST: DUId=1;");
+
+                return;
+            }
+
             try
             {
                 if (oam.IsConnected)
@@ -1186,8 +1263,18 @@ namespace _5GAutoTool
             }
         }
         //8.7.2024 - Swwitch group Redhat
-        public void SwitchGroup(string GroupId)
+        public void SwitchGroup(
+            string GroupId,
+            bool strict = false)
         {
+            if (strict)
+            {
+                ExecuteCheckedV2(
+                    $"SWT RXGRP: DUId=1, GroupId={GroupId};");
+
+                return;
+            }
+
             try
             {
                 if (oam.IsConnected)
@@ -2237,8 +2324,16 @@ namespace _5GAutoTool
             return isExist;
         }
 
-        public void STOP_L1TESTMAC()
+        public void STOP_L1TESTMAC(bool strict = false)
         {
+            if (strict)
+            {
+                ExecuteCheckedV2(
+                    "STP RXSENS_V2: DUId = 1;");
+
+                return;
+            }
+
             try
             {
                 if (oam.IsConnected)

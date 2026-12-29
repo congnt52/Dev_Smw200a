@@ -263,7 +263,7 @@ namespace _5GAutoTool
                 //Log("SMW200A Recell File: :SYST:RCL '/var/user/test3gpp/FRC-A1-5-51rb_7d1s2u_oran.savrcltxt'");
                 //========================
                 //string path = "/var/user/test3gpp/FRC-A1-5-51rb_7d1s2u_oran.savrcltxt";
-                string path= "/var/user/congnt52/SENS_50M.savrcltxt";
+                string path= "/var/user/congnt52/50MHz/sen_50Mhz.savrcltxt";
                 //ring path = "/var/user/congnt52/GeneralIMD_low.savrcltxt";
                 string cmd = $":SYST:RCL '{path}'";
                 bool tmp = SendCmdStatus(cmd);

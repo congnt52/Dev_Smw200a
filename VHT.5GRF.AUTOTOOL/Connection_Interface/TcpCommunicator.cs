@@ -70,9 +70,13 @@ namespace _5GAutoTool
                 RemoteSocket.ReceiveTimeout = 5000; //change to 5s
                 //Console.WriteLine($@"Sent {data.Length} bytes to remote socket.");
             }
-            catch
+            catch (Exception ex)
             {
-                throw new Exception(@"Cannot send data to remote socket!");
+                Dispose();
+
+                throw new Exception(
+                    "Cannot send data to remote socket: " +
+                    ex.Message, ex);
             }
         }
 
@@ -84,11 +88,23 @@ namespace _5GAutoTool
                 var response = new byte[4096];
                 // time out after 60 seconds
                 RemoteSocket.ReceiveTimeout = 1200000; //change to 2mins
-                //// Begin receiving the data from the remote device.  
-                var length = RemoteSocket.Receive(response);
-                //Console.WriteLine($@"Received {length} bytes from remote socket.");
+                                                       //// Begin receiving the data from the remote device.  
+                                                       //var length = RemoteSocket.Receive(response);
+                                                       ////Console.WriteLine($@"Received {length} bytes from remote socket.");
 
-                return new ArraySegment<byte>(response, 0, length - 1).ToArray();
+                //return new ArraySegment<byte>(response, 0, length - 1).ToArray();
+                var length = RemoteSocket.Receive(response);
+
+                if (length == 0)
+                {
+                    Dispose();
+
+                    throw new InvalidOperationException(
+                        "Remote TCP connection closed. Received 0 bytes.");
+                }
+
+                return new ArraySegment<byte>(
+                    response, 0, length - 1).ToArray();
             }
             catch(TimeoutException e)
             {
@@ -100,18 +116,19 @@ namespace _5GAutoTool
 
         public void Dispose()
         {
+            IsDisposed = true;
+            IsConnected = false;
+
             try
             {
-                IsDisposed = true;
-                IsConnected = false;
                 RemoteSocket.Shutdown(SocketShutdown.Both);
-                RemoteSocket.Close();
-                RemoteSocket.Dispose();
             }
             catch
             {
-                // ignored
+                // Socket may already be disconnected.
             }
+
+            RemoteSocket.Dispose();
         }
     }
 }

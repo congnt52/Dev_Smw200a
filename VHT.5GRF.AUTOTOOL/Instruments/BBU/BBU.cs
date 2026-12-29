@@ -221,9 +221,9 @@
         {
             oam.NEW_RXDYN(BW, RbOffset, out TP);
         }
-        public void StopProcess()
+        public void StopProcess(bool strict = false)
         {
-            oam.STPTRX();
+            oam.STPTRX(strict);
         }
         public void Noise(out string[] noise)
         {
@@ -311,9 +311,14 @@
             }
 
         }
-        public void SwitchGroup(string i)
+        //public void SwitchGroup(string i)
+        //{
+        //    oam.SwitchGroup(i);
+        //}
+        public void SwitchGroup(
+    string i, bool strict = false)
         {
-            oam.SwitchGroup(i);
+            oam.SwitchGroup(i, strict);
         }
         public void AISGCheck(out bool flag)
         {
@@ -364,9 +369,10 @@
             return oam.VALIDATEFILEOUT_RXSENS_V3();
         }
 
-        public void STOP_L1TESTMAC()
+
+        public void STOP_L1TESTMAC(bool strict = false)
         {
-            oam.STOP_L1TESTMAC();
+            oam.STOP_L1TESTMAC(strict);
         }
         public void STOP_L1TESTMAC_V3()
         {

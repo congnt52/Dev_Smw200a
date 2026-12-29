@@ -86,6 +86,7 @@
             this.SL_3VSG = new System.Windows.Forms.RadioButton();
             this.cboVSG = new System.Windows.Forms.ComboBox();
             this.btnDisconnect = new System.Windows.Forms.Button();
+            this.chkUseV2 = new System.Windows.Forms.CheckBox();
             this.grpVSG.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.picVSG3)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.picVSG2)).BeginInit();
@@ -99,7 +100,7 @@
             this.cboIP1.Items.AddRange(new object[] {
             "10.0.0.222"});
             this.cboIP1.Location = new System.Drawing.Point(372, 62);
-            this.cboIP1.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.cboIP1.Margin = new System.Windows.Forms.Padding(4);
             this.cboIP1.Name = "cboIP1";
             this.cboIP1.Size = new System.Drawing.Size(180, 24);
             this.cboIP1.TabIndex = 41;
@@ -419,7 +420,7 @@
             // 
             this.btnCheckInf.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnCheckInf.Location = new System.Drawing.Point(198, 297);
-            this.btnCheckInf.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.btnCheckInf.Margin = new System.Windows.Forms.Padding(4);
             this.btnCheckInf.Name = "btnCheckInf";
             this.btnCheckInf.Size = new System.Drawing.Size(95, 38);
             this.btnCheckInf.TabIndex = 36;
@@ -431,7 +432,7 @@
             // 
             this.txtRespond.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtRespond.Location = new System.Drawing.Point(198, 264);
-            this.txtRespond.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.txtRespond.Margin = new System.Windows.Forms.Padding(4);
             this.txtRespond.Name = "txtRespond";
             this.txtRespond.Size = new System.Drawing.Size(356, 22);
             this.txtRespond.TabIndex = 35;
@@ -492,7 +493,7 @@
             "23",
             "22"});
             this.cboPort.Location = new System.Drawing.Point(372, 186);
-            this.cboPort.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.cboPort.Margin = new System.Windows.Forms.Padding(4);
             this.cboPort.Name = "cboPort";
             this.cboPort.Size = new System.Drawing.Size(180, 24);
             this.cboPort.TabIndex = 31;
@@ -505,7 +506,7 @@
             "TCPIB",
             "GPIB"});
             this.cboInterface.Location = new System.Drawing.Point(199, 186);
-            this.cboInterface.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.cboInterface.Margin = new System.Windows.Forms.Padding(4);
             this.cboInterface.Name = "cboInterface";
             this.cboInterface.Size = new System.Drawing.Size(94, 24);
             this.cboInterface.TabIndex = 32;
@@ -523,7 +524,7 @@
             "N5172B",
             "SMA100B"});
             this.cboVSGList1.Location = new System.Drawing.Point(198, 62);
-            this.cboVSGList1.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.cboVSGList1.Margin = new System.Windows.Forms.Padding(4);
             this.cboVSGList1.Name = "cboVSGList1";
             this.cboVSGList1.Size = new System.Drawing.Size(93, 24);
             this.cboVSGList1.TabIndex = 33;
@@ -593,7 +594,7 @@
             "N5172B",
             "SMA100B"});
             this.cboVSGList2.Location = new System.Drawing.Point(198, 102);
-            this.cboVSGList2.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.cboVSGList2.Margin = new System.Windows.Forms.Padding(4);
             this.cboVSGList2.Name = "cboVSGList2";
             this.cboVSGList2.Size = new System.Drawing.Size(93, 24);
             this.cboVSGList2.TabIndex = 33;
@@ -621,7 +622,7 @@
             "10.61.61.108",
             "10.61.61.109"});
             this.cboIP2.Location = new System.Drawing.Point(372, 102);
-            this.cboIP2.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.cboIP2.Margin = new System.Windows.Forms.Padding(4);
             this.cboIP2.Name = "cboIP2";
             this.cboIP2.Size = new System.Drawing.Size(178, 24);
             this.cboIP2.TabIndex = 41;
@@ -653,7 +654,7 @@
             "SMB100A",
             "SMA100B"});
             this.cboVSGList3.Location = new System.Drawing.Point(200, 144);
-            this.cboVSGList3.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.cboVSGList3.Margin = new System.Windows.Forms.Padding(4);
             this.cboVSGList3.Name = "cboVSGList3";
             this.cboVSGList3.Size = new System.Drawing.Size(93, 24);
             this.cboVSGList3.TabIndex = 33;
@@ -683,7 +684,7 @@
             "10.61.61.108",
             "10.61.61.109"});
             this.cboIP3.Location = new System.Drawing.Point(372, 144);
-            this.cboIP3.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.cboIP3.Margin = new System.Windows.Forms.Padding(4);
             this.cboIP3.Name = "cboIP3";
             this.cboIP3.Size = new System.Drawing.Size(180, 24);
             this.cboIP3.TabIndex = 41;
@@ -761,7 +762,7 @@
             // 
             this.btnDisconnect.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnDisconnect.Location = new System.Drawing.Point(331, 297);
-            this.btnDisconnect.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.btnDisconnect.Margin = new System.Windows.Forms.Padding(4);
             this.btnDisconnect.Name = "btnDisconnect";
             this.btnDisconnect.Size = new System.Drawing.Size(98, 38);
             this.btnDisconnect.TabIndex = 48;
@@ -769,11 +770,22 @@
             this.btnDisconnect.UseVisualStyleBackColor = true;
             this.btnDisconnect.Click += new System.EventHandler(this.btnDisconnect_Click);
             // 
+            // chkUseV2
+            // 
+            this.chkUseV2.AutoSize = true;
+            this.chkUseV2.Location = new System.Drawing.Point(113, 361);
+            this.chkUseV2.Name = "chkUseV2";
+            this.chkUseV2.Size = new System.Drawing.Size(95, 17);
+            this.chkUseV2.TabIndex = 49;
+            this.chkUseV2.Text = "Use Check V2";
+            this.chkUseV2.UseVisualStyleBackColor = true;
+            // 
             // SetupVSG
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1113, 369);
+            this.ClientSize = new System.Drawing.Size(1113, 414);
+            this.Controls.Add(this.chkUseV2);
             this.Controls.Add(this.btnDisconnect);
             this.Controls.Add(this.cboVSG);
             this.Controls.Add(this.SL_3VSG);
@@ -875,5 +887,6 @@
         private System.Windows.Forms.PictureBox picVSG2;
         private System.Windows.Forms.ComboBox cboVSG;
         private System.Windows.Forms.Button btnDisconnect;
+        private System.Windows.Forms.CheckBox chkUseV2;
     }
 }

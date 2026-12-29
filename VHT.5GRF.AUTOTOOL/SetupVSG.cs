@@ -40,6 +40,7 @@ namespace _5GAutoTool
             VSG1 = new VSG(mainForm);
             VSG2 = new VSG(mainForm);
             VSG3 = new VSG(mainForm);
+            InitializeV2();
         }
         /// <summary>
         /// SetupVSG
@@ -59,6 +60,12 @@ namespace _5GAutoTool
         }
         private void btnCheckInf_Click(object sender, EventArgs e)
         {
+            // NEW V2
+            if (chkUseV2.Checked)
+            {
+                ConnectV2();
+                return;
+            }
             btnSend.Enabled = true;
             string manufacturer1 = "";
             string model1 = "";
@@ -370,15 +377,35 @@ namespace _5GAutoTool
 
             }
         }
-        private void btnSend_Click(object sender, EventArgs e)
+        //private void btnSend_Click(object sender, EventArgs e)
+        //{
+        //    string vsg = cboVSG.Text;
+        //    string Cmd = cboCmd.Text;
+        //    string respond = "";
+        //    this.mainForm.VSGSendCmd(vsg, Cmd, out respond);
+        //    txtRespond.Text = respond;
+        //}
+
+        private void btnSend_Click(
+    object sender, EventArgs e)
         {
+            // NEW V2
+            if (chkUseV2.Checked)
+            {
+                SendCommandV2();
+                return;
+            }
+
+            // LEGACY
             string vsg = cboVSG.Text;
             string Cmd = cboCmd.Text;
             string respond = "";
-            this.mainForm.VSGSendCmd(vsg, Cmd, out respond);
+
+            this.mainForm.VSGSendCmd(
+                vsg, Cmd, out respond);
+
             txtRespond.Text = respond;
         }
-
         private void btnOk_Click(object sender, EventArgs e)
         {
             this.Close();
@@ -416,6 +443,12 @@ namespace _5GAutoTool
 
         private void btnDisconnect_Click(object sender, EventArgs e)
         {
+            // NEW V2
+            if (chkUseV2.Checked)
+            {
+                DisconnectV2();
+                return;
+            }
             if (SL_1VSG.Checked)
             {
                 this.mainForm.VSGD1isconnect();
@@ -472,6 +505,9 @@ namespace _5GAutoTool
         }
         private void cboIPSelect(ComboBox cboIP, int cboNumber)
         {
+            // NEW V2
+            if (useV2Test)
+                return;
             for (int i = 0; i < cboNumber; i++)
             {
                 string cboNIndex = "cboIP" + (i + 1);

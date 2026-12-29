@@ -744,6 +744,38 @@ namespace _5GAutoTool
                 System.Threading.Thread.Sleep(500);
                 smw200a.RFOnOff(1, 1);
             }
+            //else if (instrumentVSG == "SMW200A")
+            //{
+            //    // V2.04A - Manual / Auto State Load
+            //    if (mainForm == null ||
+            //        !mainForm.SkipPsenRecallV2(this))
+            //    {
+            //        Log("[STATE] Auto Recall P-SENS.");
+
+            //        smw200a.LoadGFR1A15(freqSet);
+
+            //        System.Threading.Thread.Sleep(2000);
+            //    }
+            //    else
+            //    {
+            //        Log("[STATE] Manual State loaded by user.");
+            //    }
+
+            //    // Keep existing measurement parameters
+            //    smw200a.SetFreq(1, freqSet);
+
+            //    System.Threading.Thread.Sleep(2000);
+
+            //    smw200a.SetRFTrigger(1, 1, TriggerDelay);
+
+            //    System.Threading.Thread.Sleep(2000);
+
+            //    //smw200a.SetPower(1, powerSet);
+
+            //    System.Threading.Thread.Sleep(500);
+
+            //    smw200a.RFOnOff(1, 1);
+            //}
             else if (instrumentVSG == "SMBV100B")
             {
                 //smbv100b.LoadGFR1A15(freqSet);

@@ -256,6 +256,12 @@
     <Compile Include="Form1.Designer.cs">
       <DependentUpon>Form1.cs</DependentUpon>
     </Compile>
+    <Compile Include="Form5GAT.StateLoadV2.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Form5GAT.VsgV2.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Instruments\IInstrument.cs" />
     <Compile Include="Instruments\RRU\RRU.cs" />
     <Compile Include="Instruments\VSA\VSA_Instruments\FSV13.cs" />
@@ -276,6 +282,8 @@
     <Compile Include="ISFreqRange.Designer.cs">
       <DependentUpon>ISFreqRange.cs</DependentUpon>
     </Compile>
+    <Compile Include="IVsg.cs" />
+    <Compile Include="KsVsg.cs" />
     <Compile Include="Log\LogAdapter.cs" />
     <Compile Include="Measurements\CalibTool\CalibRx.cs" />
     <Compile Include="Measurements\CalibTool\CalibTXPower.cs" />
@@ -310,6 +318,7 @@
     <Compile Include="Reports\ReportEngine.cs" />
     <Compile Include="Reports\ReportManager.cs" />
     <Compile Include="Result.cs" />
+    <Compile Include="RsVsg.cs" />
     <Compile Include="SetupAttenuator.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -368,12 +377,25 @@
     <Compile Include="SetupVSG.Designer.cs">
       <DependentUpon>SetupVSG.cs</DependentUpon>
     </Compile>
+    <Compile Include="SetupVSG.V2.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Ultis\DoubleBufferedListView.cs">
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="Ultis\RealTimeClockLabel.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="V2\Communication\IScpiConnection.cs" />
+    <Compile Include="V2\Communication\ScpiConnection.cs" />
+    <Compile Include="V2\Instruments\InstrumentCapabilities.cs" />
+    <Compile Include="V2\Instruments\InstrumentInfo.cs" />
+    <Compile Include="V2\Instruments\InstrumentManager.cs" />
+    <Compile Include="V2\Measurements\MeasurementV2.cs" />
+    <Compile Include="V2\Measurements\OneVsgV2.cs" />
+    <Compile Include="V2\Measurements\StateLoadV2.cs" />
+    <Compile Include="VsgBase.cs" />
+    <Compile Include="VsgFactory.cs" />
     <EmbeddedResource Include="BlockDiagram_Setup\Chapter6_1.resx">
       <DependentUpon>Chapter6_1.cs</DependentUpon>
     </EmbeddedResource>
@@ -552,6 +574,7 @@
       <DependentUpon>Settings.settings</DependentUpon>
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
+    <None Include="StateConfigV2.ini" />
     <None Include="VHT.5G.AUTOTOOL_TemporaryKey.pfx" />
     <None Include="Views\Shared\Skeleton.Master" />
     <None Include="Views\Shared\_Skeleton.cshtml" />
@@ -872,6 +895,7 @@
     <Content Include="Images\VSG2.png" />
     <Content Include="Images\XeonGold1.jpg" />
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.

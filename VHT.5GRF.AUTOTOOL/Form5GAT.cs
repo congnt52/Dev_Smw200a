@@ -1,4 +1,7 @@
 ﻿using _5GAutoTool.Measurements;
+using _5GAutoTool.V2.Communication;
+using _5GAutoTool.V2.Instruments;
+using _5GAutoTool.V2.Vsg;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -27,6 +30,7 @@ namespace _5GAutoTool
         public Form5GAT()
         {
             InitializeComponent();
+            InitializeStateLoadV2();
             //create log first
             log = new LogAdapter(lvwLog, this);
             log.setInstance(log);
@@ -306,7 +310,8 @@ namespace _5GAutoTool
                     MessageBoxIcon.Warning);
                 return;
             }
-
+        
+          
             lblPassFail.Text = "RUNNING";
 
           //  measurementBackgroundWorker.RunWorkerAsync();
@@ -410,7 +415,7 @@ namespace _5GAutoTool
                 if (TestcasePending.Count > 0)
                 {                    
                     RruSerial = txtRRUSerial.Text;
-                   
+
                     /*131126
                     measurementBackgroundWorker.RunWorkerAsync();
                     timerProcess.Start();
@@ -423,8 +428,38 @@ namespace _5GAutoTool
                     */
 
                     // Chuẩn bị giao diện và thiết bị trước khi worker chạy
-                   
-                    AddInstrumenttoList();
+
+                    //AddInstrumenttoList();
+                    //UpdateProgressBar(0);
+
+                    measurementForRunV2 = null;
+
+                    if (UseVsgV2)
+                    {
+                        try
+                        {
+                            PrepareMeasurementV2();
+                        }
+                        catch (Exception ex)
+                        {
+                            Log("[V2] " + ex.Message, LogLevel.ERROR);
+
+                            lblPassFail.Text = "READY";
+
+                            MessageBox.Show(
+                                ex.Message,
+                                "V2 Measurement",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Warning);
+
+                            return;
+                        }
+                    }
+                    else
+                    {
+                        AddInstrumenttoList();
+                    }
+
                     UpdateProgressBar(0);
                     if (measurementBackgroundWorker.IsBusy)
                     {
@@ -434,16 +469,23 @@ namespace _5GAutoTool
                         return;
                     }
                     //LogSessionTime = DateTime.Now.ToString("HHmmss");
+                    ////////measurementBackgroundWorker.RunWorkerAsync();
+                    ////////timerProcess.Start();
+                    ////////btnStart.Enabled = false;
+                    ////////btnStop.Enabled = true;
+                    ////////Log($"Started measurement for serial: {RruSerial}");
+
+                    //LogSessionTime = DateTime.Now.ToString("HHmmss");
+
+                    CaptureStateLoadModeV2(); // V2.04A - Thêm mới
+
                     measurementBackgroundWorker.RunWorkerAsync();
                     timerProcess.Start();
                     btnStart.Enabled = false;
                     btnStop.Enabled = true;
-                    Log($"Started measurement for serial: {RruSerial}");
 
-                    
-                    
 
-                   
+
 
                 }
 
@@ -730,12 +772,46 @@ namespace _5GAutoTool
         //
         // INSTRUMENT -> VSG
         //
-        private void VSGToolStripMenuItem_Click(object sender, EventArgs e)
+        //private void VSGToolStripMenuItem_Click(object sender, EventArgs e)
+        //{
+        //    frmVSG.flagConn1(statusVSG1);
+        //    frmVSG.flagConn2(statusVSG2);
+        //    frmVSG.flagConn3(statusVSG3);
+        //    frmVSG.ShowDialog();
+        //    frmVSG.StatusConnection1(out ipVSG1, out statusVSG1);
+        //    frmVSG.StatusConnection2(out ipVSG2, out statusVSG2);
+        //    frmVSG.StatusConnection3(out ipVSG3, out statusVSG3);
+        //}
+
+        private void VSGToolStripMenuItem_Click(
+    object sender, EventArgs e)
         {
-            frmVSG.flagConn1(statusVSG1);
-            frmVSG.flagConn2(statusVSG2);
-            frmVSG.flagConn3(statusVSG3);
+            if (UseVsgV2 && measurementBackgroundWorker.IsBusy)
+            {
+                MessageBox.Show(
+                    "Stop measurement before changing VSG configuration.");
+
+                return;
+            }
+
+            // Update Legacy status only in Legacy mode.
+            if (!UseVsgV2)
+            {
+                frmVSG.flagConn1(statusVSG1);
+                frmVSG.flagConn2(statusVSG2);
+                frmVSG.flagConn3(statusVSG3);
+            }
+
             frmVSG.ShowDialog();
+
+            // V2 mode.
+            if (UseVsgV2)
+            {
+                LogVsgConnectionsV2();
+                return;
+            }
+
+            // Legacy mode.
             frmVSG.StatusConnection1(out ipVSG1, out statusVSG1);
             frmVSG.StatusConnection2(out ipVSG2, out statusVSG2);
             frmVSG.StatusConnection3(out ipVSG3, out statusVSG3);
@@ -828,6 +904,32 @@ namespace _5GAutoTool
                     measurementBackgroundWorker.CancelAsync();
                 }
                 e.Cancel = true;
+            }
+            if (!e.Cancel && UseVsgV2)
+            {
+                if (measurementBackgroundWorker.IsBusy)
+                {
+                    measurementBackgroundWorker.CancelAsync();
+
+                    e.Cancel = true;
+
+                    MessageBox.Show(
+                        "Wait for V2 measurement to stop before closing.");
+
+                    return;
+                }
+
+                try
+                {
+                    VsgManagerV2.DisconnectAll();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(
+                        "V2 disconnect error: " + ex.Message);
+
+                    e.Cancel = true;
+                }
             }
         }
 
@@ -1156,6 +1258,68 @@ namespace _5GAutoTool
                 e.Graphics.FillRectangle(Brushes.Transparent, closeButtonRect);
                 e.Graphics.DrawString("x", e.Font, Brushes.Black, closeButtonRect); // Draw the "x"
             }
+        }
+
+        private void groupBox5_Enter(object sender, EventArgs e)
+        {
+
+        }
+
+
+        private void btnTestV2_Click(object sender, EventArgs e)
+        {
+            string ipAddress = "10.6.6.11";
+
+            try
+            {
+                using (InstrumentManager manager =
+                    new InstrumentManager())
+                {
+                    InstrumentInfo info =
+                        manager.GetInstrumentInfo(ipAddress);
+                    var connection1 = manager.Connect(ipAddress);
+
+                    var connection2 = manager.Connect(ipAddress);
+
+                    bool sameConnection =
+                        ReferenceEquals(connection1, connection2);
+
+                    MessageBox.Show(
+                        "Same VISA Session: " + sameConnection);
+                    // Disconnect
+                    manager.DisconnectAll();
+
+                    bool disconnected = !connection1.IsConnected;
+
+                    // Reconnect
+                    InstrumentInfo reconnectInfo =
+                        manager.GetInstrumentInfo(ipAddress);
+
+                    MessageBox.Show(
+                        "Disconnect: " + disconnected +
+                        "\r\nReconnect Model: " + reconnectInfo.Model,
+                        "V2 Reconnect Test");
+                    MessageBox.Show(
+                        "Connection successful!" +
+                        "\r\n\r\nManufacturer: " + info.Manufacturer +
+                        "\r\nModel: " + info.Model +
+                        "\r\nSerial: " + info.SerialNumber +
+                        "\r\nFirmware: " + info.FirmwareVersion +
+                        "\r\nIP: " + info.IpAddress,
+                        "V2 Connection Test");
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    ex.Message,
+                    "V2 Connection Error");
+            }
+        }
+
+        private void btnTestV2_CheckedChanged(object sender, EventArgs e)
+        {
+
         }
 
         private void tabLogs_MouseClick(object sender, MouseEventArgs e)

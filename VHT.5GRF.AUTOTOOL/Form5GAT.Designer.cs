@@ -119,6 +119,7 @@
             this.label13 = new System.Windows.Forms.Label();
             this.txtOOB1 = new System.Windows.Forms.TextBox();
             this.groupBox5 = new System.Windows.Forms.GroupBox();
+            this.btnTestV2 = new System.Windows.Forms.Button();
             this.chkPort32 = new System.Windows.Forms.CheckBox();
             this.chkPort31 = new System.Windows.Forms.CheckBox();
             this.chkPort30 = new System.Windows.Forms.CheckBox();
@@ -496,7 +497,7 @@
             this.tabPage1.Controls.Add(this.lvwResult);
             this.tabPage1.Location = new System.Drawing.Point(4, 27);
             this.tabPage1.Name = "tabPage1";
-            this.tabPage1.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
+            this.tabPage1.Padding = new System.Windows.Forms.Padding(3);
             this.tabPage1.Size = new System.Drawing.Size(346, 169);
             this.tabPage1.TabIndex = 0;
             this.tabPage1.Text = "RESULT VIEW";
@@ -520,7 +521,7 @@
             this.lvwResult.GridLines = true;
             this.lvwResult.HideSelection = false;
             this.lvwResult.Location = new System.Drawing.Point(3, 3);
-            this.lvwResult.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.lvwResult.Margin = new System.Windows.Forms.Padding(4);
             this.lvwResult.Name = "lvwResult";
             this.lvwResult.Size = new System.Drawing.Size(340, 163);
             this.lvwResult.TabIndex = 7;
@@ -581,8 +582,8 @@
             this.tabPage2.Controls.Add(this.chart1);
             this.tabPage2.Location = new System.Drawing.Point(4, 27);
             this.tabPage2.Name = "tabPage2";
-            this.tabPage2.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
-            this.tabPage2.Size = new System.Drawing.Size(346, 171);
+            this.tabPage2.Padding = new System.Windows.Forms.Padding(3);
+            this.tabPage2.Size = new System.Drawing.Size(346, 169);
             this.tabPage2.TabIndex = 1;
             this.tabPage2.Text = "CHART";
             this.tabPage2.UseVisualStyleBackColor = true;
@@ -598,7 +599,7 @@
             this.chart1.Legends.Add(legend1);
             this.chart1.Location = new System.Drawing.Point(10, 6);
             this.chart1.Name = "chart1";
-            this.chart1.Size = new System.Drawing.Size(3238, 1874);
+            this.chart1.Size = new System.Drawing.Size(3238, 1872);
             this.chart1.TabIndex = 0;
             this.chart1.Text = "chart1";
             title1.Name = "Power";
@@ -609,8 +610,8 @@
             this.tabPage3.Controls.Add(this.grdParams);
             this.tabPage3.Location = new System.Drawing.Point(4, 27);
             this.tabPage3.Name = "tabPage3";
-            this.tabPage3.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
-            this.tabPage3.Size = new System.Drawing.Size(346, 171);
+            this.tabPage3.Padding = new System.Windows.Forms.Padding(3);
+            this.tabPage3.Size = new System.Drawing.Size(346, 169);
             this.tabPage3.TabIndex = 2;
             this.tabPage3.Text = "PARAMS";
             this.tabPage3.UseVisualStyleBackColor = true;
@@ -623,7 +624,7 @@
             this.grdParams.Location = new System.Drawing.Point(3, 3);
             this.grdParams.Name = "grdParams";
             this.grdParams.RowHeadersWidth = 51;
-            this.grdParams.Size = new System.Drawing.Size(340, 165);
+            this.grdParams.Size = new System.Drawing.Size(340, 163);
             this.grdParams.TabIndex = 0;
             // 
             // tabLogs
@@ -642,7 +643,7 @@
             this.tabPage4.Controls.Add(this.lvwLog);
             this.tabPage4.Location = new System.Drawing.Point(4, 27);
             this.tabPage4.Name = "tabPage4";
-            this.tabPage4.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
+            this.tabPage4.Padding = new System.Windows.Forms.Padding(3);
             this.tabPage4.Size = new System.Drawing.Size(709, 169);
             this.tabPage4.TabIndex = 0;
             this.tabPage4.Text = "LOG";
@@ -1054,6 +1055,7 @@
             // 
             // groupBox5
             // 
+            this.groupBox5.Controls.Add(this.btnTestV2);
             this.groupBox5.Controls.Add(this.chkPort32);
             this.groupBox5.Controls.Add(this.chkPort31);
             this.groupBox5.Controls.Add(this.chkPort30);
@@ -1093,6 +1095,17 @@
             this.groupBox5.TabIndex = 10;
             this.groupBox5.TabStop = false;
             this.groupBox5.Text = "Measuring Port";
+            this.groupBox5.Enter += new System.EventHandler(this.groupBox5_Enter);
+            // 
+            // btnTestV2
+            // 
+            this.btnTestV2.Image = ((System.Drawing.Image)(resources.GetObject("btnTestV2.Image")));
+            this.btnTestV2.Location = new System.Drawing.Point(18, 164);
+            this.btnTestV2.Name = "btnTestV2";
+            this.btnTestV2.Size = new System.Drawing.Size(41, 38);
+            this.btnTestV2.TabIndex = 9;
+            this.btnTestV2.UseVisualStyleBackColor = true;
+            this.btnTestV2.Click += new System.EventHandler(this.btnTestV2_Click);
             // 
             // chkPort32
             // 
@@ -1709,6 +1722,7 @@
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.TextBox txtFreqTo;
         private System.Windows.Forms.TextBox txtFreqFrom;
+        private System.Windows.Forms.Button btnTestV2;
     }
 }
 
