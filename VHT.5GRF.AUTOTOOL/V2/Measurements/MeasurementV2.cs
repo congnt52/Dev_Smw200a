@@ -99,54 +99,58 @@ namespace _5GAutoTool.V2.Measurements
         internal double PreparePower(
     IVsg driver,
     double expectedPower,
-    bool manual)
+    bool setPower,
+    double maxSafePower)
         {
             CheckCancellation();
 
+            // Ensure RF is OFF before power configuration
             if (driver.GetRF())
             {
-                throw new Exception(
-                    "RF must be OFF before configuring power.");
+                throw new InvalidOperationException(
+                    "RF must be OFF before power configuration.");
             }
 
-            if (!manual)
+            // Set calculated power if required
+            if (setPower)
             {
                 if (double.IsNaN(expectedPower) ||
-                    double.IsInfinity(expectedPower))
+                    double.IsInfinity(expectedPower) ||
+                    expectedPower > maxSafePower)
                 {
-                    throw new Exception(
-                        "Invalid expected RF power.");
+                    throw new InvalidOperationException(
+                        "Invalid or unsafe RF power requested.");
                 }
 
                 driver.SetPower(expectedPower);
 
-                log($"[V2][POWER] Auto SET: " +
-                    $"{expectedPower:F2} dBm");
+                log($"[V2][POWER] Set: {expectedPower:F2} dBm");
             }
             else
             {
-                log("[V2][POWER] Manual - Keep state power.");
+                log("[V2][POWER] Keep state power.");
             }
 
             CheckCancellation();
 
+            // Read current generator power
             double actualPower = driver.GetPower();
 
+            log($"[V2][POWER] Actual: {actualPower:F2} dBm");
+
+            // Validate power
             if (double.IsNaN(actualPower) ||
                 double.IsInfinity(actualPower))
             {
-                throw new Exception(
-                    "Invalid RF power readback.");
+                throw new InvalidOperationException(
+                    "Invalid RF power response.");
             }
 
-            log($"[V2][POWER] Actual: " +
-                $"{actualPower:F2} dBm");
-
-            if (!manual &&
-                Math.Abs(actualPower - expectedPower) > 0.1)
+            // Safety check
+            if (actualPower > maxSafePower)
             {
-                throw new Exception(
-                    "Incorrect auto RF power.");
+                throw new InvalidOperationException(
+                    $"Unsafe RF power: {actualPower:F2} dBm.");
             }
 
             return actualPower;
@@ -230,6 +234,19 @@ namespace _5GAutoTool.V2.Measurements
                         throw;
                 }
             }
+        }
+
+        internal double ReadDynamicRange(
+    string bandwidth,
+    string rbOffset,
+    int stream)
+        {
+            log("[V2][DYN] Using RXSENS_V2.");
+
+            return ReadSensitivity(
+                bandwidth,
+                rbOffset,
+                stream);
         }
     }
 }

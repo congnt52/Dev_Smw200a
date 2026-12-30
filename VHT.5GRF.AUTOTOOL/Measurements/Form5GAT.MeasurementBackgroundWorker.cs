@@ -174,6 +174,33 @@ namespace _5GAutoTool
                     CurrentTestcase = testcaseInTesting;
                     if (testcaseInTesting != null)
                     {
+                        if (isV2Run)
+                        {
+                            runV2.CheckCancellation();
+
+                            var settings =
+                                testcaseSettingsV2[testcaseInTesting.Text];
+
+                            statePathForRunV2 = settings.StatePath;
+                            setPowerForRunV2 = settings.SetPower;
+                            maxPowerForRunV2 = settings.MaxPower;
+
+                            Log("[V2] Starting testcase: " +
+                                testcaseInTesting.Text);
+
+                            if (stateLoadModeForRunV2 ==
+                                StateLoadModeV2.Auto)
+                            {
+                                Log("[V2][STATE] Selected path: " +
+                                    statePathForRunV2);
+                            }
+
+                            Log("[V2][POWER] SetPower = " +
+                                setPowerForRunV2);
+
+                            Log($"[V2][POWER] MaxPower = " +
+                                $"{maxPowerForRunV2:F2} dBm");
+                        }
                         if (testingMode == "TX")
                         {
                             BBU.CHG_RRU_POWER(rruPower);
@@ -2702,7 +2729,8 @@ namespace _5GAutoTool
                                             throw new Exception("Port mapping not found.");
 
                                         ReferenceSensitivityThreshold =
-                                            runV2.OneVsg.MeasurePsen(
+                                               runV2.OneVsg.MeasureSingleSignal(
+                                                "PSEN",
                                                 mapping,
                                                 double.Parse(setFrequency),
                                                 double.Parse(strWSPwr),
@@ -2710,6 +2738,8 @@ namespace _5GAutoTool
                                                 setBandwidth.ToString(),
                                                 wsOffsetL,
                                                 stateLoadModeForRunV2 == StateLoadModeV2.Manual,
+                                                setPowerForRunV2,
+                                                maxPowerForRunV2,
                                                 statePathForRunV2,
                                                 ConfirmStateLoadV2,
                                                 out tp);
@@ -2735,7 +2765,7 @@ namespace _5GAutoTool
                                         PassFail = fail;
                                         reTest = true;
                                     }
-                                    result = ReferenceSensitivityThreshold.ToString();
+                                    result = ReferenceSensitivityThreshold.ToString("F2");
                                     mode = tp.ToString();
                                     dataPsen[testingPort - 1, 0] = PassFail;  // 0 Result
                                     dataPsen[testingPort - 1, 1] = DateTime.Now.ToString("hh:mm:ss");  // 2 Testing Time
@@ -2748,9 +2778,21 @@ namespace _5GAutoTool
                                 #region DYN
                                 else if (testcaseInTesting.Text == "Dynamic Range")
                                 {
-                                    VSG1.SetFrequencyValue = double.Parse(setFrequency);
-                                    GeneralDataSetupRX(testcaseInTesting.Text, testingPort, out attSetVal);
-                                    VSG1.AttenuatorLevel = attSetVal;
+                                    if (!isV2Run)
+                                    {
+                                        VSG1.SetFrequencyValue =
+                                            double.Parse(setFrequency);
+                                    }
+
+                                    GeneralDataSetupRX(
+                                        testcaseInTesting.Text,
+                                        testingPort,
+                                        out attSetVal);
+
+                                    if (!isV2Run)
+                                    {
+                                        VSG1.AttenuatorLevel = attSetVal;
+                                    }
 
                                     string strLimMax = ReadValueByHeader(testcaseInTesting.Parameters, "Max");
                                     string strLimMin = ReadValueByHeader(testcaseInTesting.Parameters, "Min");
@@ -2776,10 +2818,60 @@ namespace _5GAutoTool
                                     //int.TryParse(strWSTrigDelay, out int wsTrigDelay);
                                     //VSG1.SetTriggerDelay(wsTrigDelay * 1e-3);
 
-                                    if (measurementBackgroundWorker.CancellationPending) return;
+                                    if (measurementBackgroundWorker.CancellationPending)
+                                    {
+                                        if (isV2Run)
+                                            e.Cancel = true;
+
+                                        return;
+                                    }
+
                                     System.Threading.Thread.Sleep(1);
 
-                                    Measurement.oneVSGMode(VSG1, BBU, "DR", repeat, strLimMin, stepdB, attSetVal.ToString(), testingPort, strWSPwr, setFrequency, isMultiMeas, wsOffsetL, setBandwidth.ToString(), wsTrigDelay, out tp);
+                                    // Measurement.oneVSGMode(VSG1, BBU, "DR", repeat, strLimMin, stepdB, attSetVal.ToString(), testingPort, strWSPwr, setFrequency, isMultiMeas, wsOffsetL, setBandwidth.ToString(), wsTrigDelay, out tp);
+                                    if (isV2Run)
+                                    {
+                                        runV2.CheckCancellation();
+
+                                        var mapping = PortMappings.FirstOrDefault(
+                                            item => item.Port == testingPort);
+
+                                        if (mapping == null)
+                                        {
+                                            throw new Exception(
+                                                "Port mapping not found.");
+                                        }
+
+                                        double inputLevel =
+                                            runV2.OneVsg.MeasureSingleSignal(
+                                                "DYN",
+                                                mapping,
+                                                double.Parse(setFrequency),
+                                                double.Parse(strWSPwr),
+                                                attSetVal,
+                                                setBandwidth.ToString(),
+                                                wsOffsetL,
+                                                stateLoadModeForRunV2 ==
+                                                    StateLoadModeV2.Manual,
+                                                setPowerForRunV2,
+                                                maxPowerForRunV2,
+                                                statePathForRunV2,
+                                                ConfirmStateLoadV2,
+                                                out tp);
+
+                                        result = inputLevel.ToString("F2");
+                                    }
+                                    else
+                                    {
+                                        Measurement.oneVSGMode(
+                                            VSG1, BBU, "DR", repeat,
+                                            strLimMin, stepdB,
+                                            attSetVal.ToString(),
+                                            testingPort, strWSPwr,
+                                            setFrequency, isMultiMeas,
+                                            wsOffsetL, setBandwidth.ToString(),
+                                            wsTrigDelay, out tp);
+                                    }
                                     if (tp >= 95)
                                     {
                                         PassFail = pass;
@@ -2790,13 +2882,302 @@ namespace _5GAutoTool
                                         reTest = true;
                                     }
                                     mode = tp.ToString();
-                                    result = strISPwr;
+
+                                    if (!isV2Run)
+                                    {
+                                        result = strISPwr;
+                                    }
                                     dataDR[testingPort - 1, 0] = PassFail;  // 0 Result
                                     dataDR[testingPort - 1, 1] = DateTime.Now.ToString("hh:mm:ss");  // 2 Testing Time
                                     dataDR[testingPort - 1, 2] = tp.ToString();     // 3 Reading Value
                                     dataDR[testingPort - 1, 3] = result;     // 4 Reading Value
 
                                 }
+                                #endregion
+
+                                #region ICS ACS V2
+
+                                else if (isV2Run &&
+                                        (testcaseInTesting.Text ==
+                                            "In-Channel Selectivity (ICS)" ||
+                                         testcaseInTesting.Text ==
+                                            "Adjacent Channel Selectivity (ACS)"))
+                                {
+                                    runV2.CheckCancellation();
+
+                                    bool isICS =
+                                        testcaseInTesting.Text ==
+                                        "In-Channel Selectivity (ICS)";
+
+                                    string testcaseKey = isICS ? "ICS" : "ACS";
+
+                                    //====================================
+                                    // 1. RF Switch and WS attenuation
+                                    //====================================
+
+                                    GeneralDataSetupRX(
+                                        testcaseInTesting.Text,
+                                        testingPort,
+                                        out attSetVal);
+
+                                    runV2.CheckCancellation();
+
+                                    //====================================
+                                    // 2. Read testcase parameters
+                                    //====================================
+
+                                    string strLimMax = ReadValueByHeader(
+                                        testcaseInTesting.Parameters, "Max");
+
+                                    string strLimMin = ReadValueByHeader(
+                                        testcaseInTesting.Parameters, "Min");
+
+                                    string strWSPwr = ReadValueByHeader(
+                                        testcaseInTesting.Parameters, "WS");
+
+                                    string strISPwr = ReadValueByHeader(
+                                        testcaseInTesting.Parameters, "IS");
+
+                                    string wsOffsetL = ReadValueByHeader(
+                                        testcaseInTesting.Parameters, "WSOffsetL");
+
+                                    string wsOffsetR = ReadValueByHeader(
+                                        testcaseInTesting.Parameters, "WSOffsetR");
+
+                                    string isOffsetL = ReadValueByHeader(
+                                        testcaseInTesting.Parameters, "ISNROffsetL");
+
+                                    string isOffsetR = ReadValueByHeader(
+                                        testcaseInTesting.Parameters, "ISNROffsetR");
+
+                                    double.TryParse(strLimMax, out limitMax);
+                                    double.TryParse(strLimMin, out limitMin);
+
+                                    double wsPower = double.Parse(strWSPwr);
+                                    double isPower = double.Parse(strISPwr);
+
+                                    double frequency = double.Parse(setFrequency);
+                                    double bandwidthHz =
+                                        double.Parse(setBandwidth) * 1e6;
+
+                                    //====================================
+                                    // 3. Prepare Upper / Lower parameters
+                                    //====================================
+
+                                    double isFreqUpper = frequency;
+                                    double isFreqLower = frequency;
+
+                                    string wsRbUpper;
+                                    string wsRbLower;
+
+                                    string isRbUpper;
+                                    string isRbLower;
+
+                                    if (isICS)
+                                    {
+                                        // ICS: Same center frequency
+                                        wsRbUpper = wsOffsetL;
+                                        wsRbLower = wsOffsetR;
+
+                                        isRbUpper = isOffsetR;
+                                        isRbLower = isOffsetL;
+                                    }
+                                    else
+                                    {
+                                        // ACS: Adjacent channel frequency
+                                        double offsetHz =
+                                            double.Parse(isOffsetR) * 1e6;
+
+                                        isFreqUpper =
+                                            frequency + bandwidthHz / 2 + offsetHz;
+
+                                        isFreqLower =
+                                            frequency - bandwidthHz / 2 - offsetHz;
+
+                                        wsRbUpper = wsOffsetR;
+                                        wsRbLower = wsOffsetL;
+
+                                        isRbUpper = ReadValueByHeader(
+                                            testcaseInTesting.Parameters,
+                                            "IS1RBOffsetR");
+
+                                        isRbLower = ReadValueByHeader(
+                                            testcaseInTesting.Parameters,
+                                            "IS1RBOffsetL");
+                                    }
+
+                                    //====================================
+                                    // 4. Read IS attenuation
+                                    //====================================
+
+                                    string isAttPath =
+                                        $@"{isCSVFilePathRX}\ISRX{testingPort}.csv";
+
+                                    if (!System.IO.File.Exists(isAttPath))
+                                    {
+                                        throw new Exception(
+                                            "IS attenuation file not found: " +
+                                            isAttPath);
+                                    }
+
+                                    double isAttUpper =
+                                        RRU.ReadATTfromCSVFile(
+                                            isAttPath,
+                                            isFreqUpper);
+
+                                    double isAttLower =
+                                        RRU.ReadATTfromCSVFile(
+                                            isAttPath,
+                                            isFreqLower);
+
+                                    Log($"[V2][{testcaseKey}] IS Att Upper = " +
+                                        $"{isAttUpper:F2} dB");
+
+                                    Log($"[V2][{testcaseKey}] IS Att Lower = " +
+                                        $"{isAttLower:F2} dB");
+
+                                    //====================================
+                                    // 5. Port mapping
+                                    //====================================
+
+                                    var mapping = PortMappings.FirstOrDefault(
+                                        item => item.Port == testingPort);
+
+                                    if (mapping == null)
+                                    {
+                                        throw new Exception(
+                                            "Port mapping not found.");
+                                    }
+
+                                    //====================================
+                                    // 6. Get testcase configuration
+                                    //====================================
+
+                                    var settings =
+                                        testcaseSettingsV2[testcaseInTesting.Text];
+
+                                    bool manual =
+                                        stateLoadModeForRunV2 ==
+                                        StateLoadModeV2.Manual;
+
+                                    //====================================
+                                    // 7. Measure Upper
+                                    //====================================
+
+                                    double tpUpper =
+                                        runV2.TwoVsg.MeasureOffset(
+                                            testcaseKey + "_upper",
+                                            mapping,
+                                            frequency,
+                                            isFreqUpper,
+                                            wsPower,
+                                            isPower,
+                                            attSetVal,
+                                            isAttUpper,
+                                            setBandwidth.ToString(),
+                                            wsRbUpper,
+                                            isRbUpper,
+                                            manual,
+                                            settings.SetPower,
+                                            settings.MaxPower,
+                                            settings.MaxIsPower,
+                                            settings.UpperStatePath,
+                                            ConfirmStateLoadV2,
+                                            out double wsInputUpper,
+                                            out double isInputUpper);
+
+                                    LogDashedLine();
+
+                                    runV2.CheckCancellation();
+
+                                    //====================================
+                                    // 8. Measure Lower
+                                    //====================================
+
+                                    double tpLower =
+                                        runV2.TwoVsg.MeasureOffset(
+                                            testcaseKey + "_lower",
+                                            mapping,
+                                            frequency,
+                                            isFreqLower,
+                                            wsPower,
+                                            isPower,
+                                            attSetVal,
+                                            isAttLower,
+                                            setBandwidth.ToString(),
+                                            wsRbLower,
+                                            isRbLower,
+                                            manual,
+                                            settings.SetPower,
+                                            settings.MaxPower,
+                                            settings.MaxIsPower,
+                                            settings.StatePath,
+                                            ConfirmStateLoadV2,
+                                            out double wsInputLower,
+                                            out double isInputLower);
+
+                                    //====================================
+                                    // 9. Final result
+                                    //====================================
+
+                                    tp = Math.Min(tpUpper, tpLower);
+
+                                    double actualIsInput =
+                                        tpUpper <= tpLower
+                                        ? isInputUpper
+                                        : isInputLower;
+
+                                    result = actualIsInput.ToString("F2");
+
+                                    mode = tp.ToString("F2");
+
+                                    if (tp >= 95 && tp <= 100)
+                                    {
+                                        PassFail = pass;
+                                    }
+                                    else
+                                    {
+                                        PassFail = fail;
+                                        reTest = true;
+                                    }
+
+                                    //====================================
+                                    // 10. Store result
+                                    //====================================
+
+                                    string currentTime =
+                                        DateTime.Now.ToString("hh:mm:ss");
+
+                                    if (isICS)
+                                    {
+                                        dataICS[testingPort - 1, 0] = PassFail;
+                                        dataICS[testingPort - 1, 1] = currentTime;
+                                        dataICS[testingPort - 1, 2] = mode;
+                                        dataICS[testingPort - 1, 3] = result;
+                                    }
+                                    else
+                                    {
+                                        dataACS[testingPort - 1, 0, 0] = PassFail;
+                                        dataACS[testingPort - 1, 0, 1] = currentTime;
+                                        dataACS[testingPort - 1, 0, 2] = mode;
+                                        dataACS[testingPort - 1, 0, 3] = result;
+
+                                        dataACS[testingPort - 1, 1, 2] =
+                                            tpLower.ToString("F2");
+                                    }
+
+                                    Log($"[V2][{testcaseKey}] PORT {testingPort}");
+
+                                    Log($"[V2][{testcaseKey}] Upper TP = " +
+                                        $"{tpUpper:F2}%");
+
+                                    Log($"[V2][{testcaseKey}] Lower TP = " +
+                                        $"{tpLower:F2}%");
+
+                                    Log($"[V2][{testcaseKey}] Final TP = " +
+                                        $"{tp:F2}% - {PassFail}");
+                                }
+
                                 #endregion
 
                                 #region ICS
@@ -4330,10 +4711,15 @@ namespace _5GAutoTool
                         //refreshing TestcasePending List for 
                         // TestcasePending = GetTestcasesByStatus(TestcaseNodes, TestcaseStatus.Pending);
                         if (isV2Run)
-                            TestcasePending.Clear();
+                        {
+                            TestcasePending.RemoveAt(0);
+                        }
                         else
+                        {
                             TestcasePending = GetTestcasesByStatus(
-                                TestcaseNodes, TestcaseStatus.Pending);
+                                TestcaseNodes,
+                                TestcaseStatus.Pending);
+                        }
                         testcaseInTesting = TestcasePending.Count > 0 ? TestcasePending[0] : null;
 
                         //report

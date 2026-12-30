@@ -17,7 +17,8 @@ namespace _5GAutoTool.V2.Measurements
         // REFERENCE SENSITIVITY LEVEL
         //====================================
 
-        internal double MeasurePsen(
+        internal double MeasureSingleSignal(
+            string testcase,
             PortMapping mapping,
             double frequency,
             double wsPower,
@@ -25,11 +26,27 @@ namespace _5GAutoTool.V2.Measurements
             string bandwidth,
             string rbOffset,
             bool manual,
+            bool setPower,
+            double maxSafePower,
             string statePath,
             Func<string, bool> confirm,
             out double tp)
         {
             tp = double.NaN;
+
+            if (testcase != "PSEN" && testcase != "DYN")
+            {
+                throw new NotSupportedException(
+                    "Unsupported single VSG testcase.");
+            }
+
+            string testName = testcase == "DYN"
+                ? "Dynamic Range"
+                : "Reference Sensitivity Level";
+
+            string tag = testcase == "DYN"
+                ? "[V2][DYN]"
+                : "[V2][P-SENS]";
 
             IVsg ws = measurement.GetVsg(0);
             IVsg unusedSource = measurement.GetVsg(1);
@@ -58,15 +75,15 @@ namespace _5GAutoTool.V2.Measurements
             measurement.CheckCancellation();
 
             measurement.Log(
-                $"[V2][P-SENS] Port = {mapping.Port}");
+                $"{tag} Port = {mapping.Port}");
 
             measurement.Log(
-                $"[V2][P-SENS] Att = {attenuation:F2} dB");
+                $"{tag} Att = {attenuation:F2} dB");
 
-            if (!manual)
+            if (!manual && setPower)
             {
                 measurement.Log(
-                    $"[V2][P-SENS] Expected RF power = " +
+                    $"{tag} Expected RF power = " +
                     $"{expectedPower:F2} dBm");
             }
 
@@ -74,11 +91,10 @@ namespace _5GAutoTool.V2.Measurements
             {
                 // 1. Prepare state
                 string description =
-                    "Reference Sensitivity Level\n\n" +
+                    testName + "\n\n" +
                     $"Port: {mapping.Port}\n" +
                     $"Frequency: {frequency / 1e6} MHz\n\n" +
-                    "Công suất sử dụng theo state đã load.\n" +
-                    "Kiểm tra công suất phù hợp giới hạn bàn đo.";
+                    "Kiểm tra cấu hình state và công suất.";
 
                 StateLoadV2.Prepare(
                     ws,
@@ -102,7 +118,7 @@ namespace _5GAutoTool.V2.Measurements
                     ws.GetFrequency();
 
                 measurement.Log(
-                    $"[V2][P-SENS] Frequency = " +
+                    $"{tag} Frequency = " +
                     $"{actualFrequency / 1e6} MHz");
 
                 if (double.IsNaN(actualFrequency) ||
@@ -119,7 +135,8 @@ namespace _5GAutoTool.V2.Measurements
                     measurement.PreparePower(
                         ws,
                         expectedPower,
-                        manual);
+                        !manual && setPower,
+                        maxSafePower);
 
                 // 5. Prepare OAM
                 measurement.PrepareRx(mapping);
@@ -141,18 +158,28 @@ namespace _5GAutoTool.V2.Measurements
                         "Incorrect RF output status.");
                 }
 
-                // 7. Measure TP
-                tp = measurement.ReadSensitivity(
-                    bandwidth,
-                    rbOffset,
-                    mapping.StreamIndex);
+                // 7. Measure throughput
+                if (testcase == "DYN")
+                {
+                    tp = measurement.ReadDynamicRange(
+                        bandwidth,
+                        rbOffset,
+                        mapping.StreamIndex);
+                }
+                else
+                {
+                    tp = measurement.ReadSensitivity(
+                        bandwidth,
+                        rbOffset,
+                        mapping.StreamIndex);
+                }
 
                 // 8. Calculate input level
                 double inputLevel =
                     actualPower - attenuation;
 
                 measurement.Log(
-                    $"[V2][P-SENS] Input Level = " +
+                    $"{tag} Input Level = " +
                     $"{inputLevel:F2} dBm");
 
                 return inputLevel;

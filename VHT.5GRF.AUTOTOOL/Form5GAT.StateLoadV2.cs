@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using _5GAutoTool.V2.Vsg;
 using _5GAutoTool.V2.Measurements;
+using System.Collections.Generic;
 
 namespace _5GAutoTool
 {
@@ -32,6 +33,14 @@ namespace _5GAutoTool
         private MeasurementV2 measurementForRunV2;
 
         private string statePathForRunV2 = "";
+        private bool setPowerForRunV2;
+        private double maxPowerForRunV2;
+        private readonly Dictionary<string,
+    (string StatePath, bool SetPower, double MaxPower)>
+    testcaseSettingsV2 =
+    new Dictionary<string,
+        (string StatePath, bool SetPower, double MaxPower)>();
+
 
         //====================================
         // INITIALIZE GUI
@@ -87,7 +96,10 @@ namespace _5GAutoTool
             Log($"[STATE MODE] {stateLoadModeForRunV2}");
 
             if (UseVsgV2)
-                Log("[STATE MODE] Pilot: P-SENS / SMW200A.");
+            {
+                Log("[V2] Testcase: " +
+                    TestcasePending[0].Text);
+            }
         }
 
         //====================================
@@ -132,25 +144,27 @@ namespace _5GAutoTool
                     "BBU/OAM is not connected.");
             }
 
-            // 2. Check testcase
+            
+            // 2. Check selected testcases
             if (testingMode != "RX" ||
-                TestcasePending.Count != 1 ||
-                TestcasePending[0].Text !=
-                    "Reference Sensitivity Level")
+                TestcasePending.Count == 0)
             {
                 throw new Exception(
-                    "V2 pilot supports P-SENS only.");
+                    "Please select at least one RX testcase.");
             }
 
-            // 3. Check measuring port
+
+            // 3. Check measuring ports
             PopulateTestingPortList();
 
-            if (testingPortList.Count != 1)
+            if (testingPortList.Count == 0)
             {
                 throw new Exception(
-                    "Please select only one measuring port.");
+                    "Please select at least one measuring port.");
             }
 
+            Log("[V2] Selected ports: " +
+                string.Join(", ", testingPortList));
             // 4. Check VSG connection
 
             IVsg vsg1 = GetVsgV2(0);
@@ -197,53 +211,92 @@ namespace _5GAutoTool
                 }
             }
 
-            // 5. Check Step
-            string strStep = ReadValueByHeader(
-                TestcasePending[0].Parameters,
-                "Step (dB)");
+            // 5. Prepare settings for selected testcases
 
-            if (!double.TryParse(
-                strStep, out double step) ||
-                step != 0)
+            testcaseSettingsV2.Clear();
+
+            string model = vsg1.Model;
+            string bandwidth = setBandwidth.ToString();
+
+            bool manual = rbManualStateV2.Checked;
+
+            foreach (var node in TestcasePending)
             {
-                throw new Exception(
-                    "Set Step (dB) = 0.");
+                string testcaseKey;
+
+                switch (node.Text)
+                {
+                    case "Reference Sensitivity Level":
+                        testcaseKey = "PSEN";
+                        break;
+
+                    case "Dynamic Range":
+                        testcaseKey = "DYN";
+                        break;
+
+                    default:
+                        throw new NotSupportedException(
+                            "V2 does not support: " + node.Text);
+                }
+
+                // Check Step
+                string strStep = ReadValueByHeader(
+                    node.Parameters,
+                    "Step (dB)");
+
+                if (!double.TryParse(strStep, out double step) ||
+                    step != 0)
+                {
+                    throw new Exception(
+                        $"{node.Text}: Set Step (dB) = 0.");
+                }
+
+                // Check MultiMeas
+                string multiMeas = ReadValueByHeader(
+                    node.Parameters,
+                    "MultiMeas");
+
+                if (!string.Equals(
+                    multiMeas,
+                    "FALSE",
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new Exception(
+                        $"{node.Text}: Set MultiMeas = FALSE.");
+                }
+
+                // Read configuration
+                string statePath = "";
+                bool setPower = false;
+
+                double maxPower = StateLoadV2.GetMaxPower(
+                    model,
+                    bandwidth,
+                    testcaseKey);
+
+                if (!manual)
+                {
+                    statePath = StateLoadV2.GetStatePath(
+                        model,
+                        bandwidth,
+                        testcaseKey);
+
+                    setPower = StateLoadV2.GetAutoSetPower(
+                        model,
+                        bandwidth,
+                        testcaseKey);
+                }
+
+                // Save settings for current testcase
+                testcaseSettingsV2.Add(
+                    node.Text,
+                    (statePath, setPower, maxPower));
+
+                Log("[V2] Config ready: " + node.Text);
             }
 
-            // 6. Check MultiMeas
-            string multiMeas = ReadValueByHeader(
-                TestcasePending[0].Parameters,
-                "MultiMeas");
-
-            if (!string.Equals(
-                multiMeas,
-                "FALSE",
-                StringComparison.OrdinalIgnoreCase))
-            {
-                throw new Exception(
-                    "Set MultiMeas = FALSE.");
-            }
-
-            // 7. Check Auto state path
-            // 7. Get state path from configuration
-
-            statePathForRunV2 = "";
-
-            if (!rbManualStateV2.Checked)
-            {
-                statePathForRunV2 = StateLoadV2.GetStatePath(
-                    vsg1.Model,
-                    setBandwidth.ToString(),
-                    "PSEN");
-
-                Log("[V2][STATE] Config: " +
-                    StateLoadV2.ConfigFilePath);
-
-                Log("[V2][STATE] Selected path: " +
-                    statePathForRunV2);
-            }
-
-            // 8. Create measurement context
+            Log("[V2][STATE] Config: " +
+                StateLoadV2.ConfigFilePath);
             // 8. Create measurement context
 
             measurementForRunV2 = new MeasurementV2(

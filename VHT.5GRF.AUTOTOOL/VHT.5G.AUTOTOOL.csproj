@@ -574,7 +574,9 @@
       <DependentUpon>Settings.settings</DependentUpon>
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
-    <None Include="StateConfigV2.ini" />
+    <Content Include="StateConfigV2.ini">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <None Include="VHT.5G.AUTOTOOL_TemporaryKey.pfx" />
     <None Include="Views\Shared\Skeleton.Master" />
     <None Include="Views\Shared\_Skeleton.cshtml" />
