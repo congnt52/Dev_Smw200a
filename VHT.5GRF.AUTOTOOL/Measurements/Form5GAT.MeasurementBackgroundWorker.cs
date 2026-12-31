@@ -1,4 +1,5 @@
 ﻿using _5GAutoTool.Reports;
+using _5GAutoTool.V2.Measurements;
 using DocumentFormat.OpenXml.Drawing.Charts;
 using DocumentFormat.OpenXml.Vml;
 using System;
@@ -2895,13 +2896,15 @@ namespace _5GAutoTool
                                 }
                                 #endregion
 
-                                #region ICS ACS V2
+                                #region ICS ACS NBB V2
 
                                 else if (isV2Run &&
                                         (testcaseInTesting.Text ==
                                             "In-Channel Selectivity (ICS)" ||
                                          testcaseInTesting.Text ==
-                                            "Adjacent Channel Selectivity (ACS)"))
+                                            "Adjacent Channel Selectivity (ACS)" ||
+                                         testcaseInTesting.Text ==
+                                            "Narrow band blocking"))
                                 {
                                     runV2.CheckCancellation();
 
@@ -2909,7 +2912,13 @@ namespace _5GAutoTool
                                         testcaseInTesting.Text ==
                                         "In-Channel Selectivity (ICS)";
 
-                                    string testcaseKey = isICS ? "ICS" : "ACS";
+                                    bool isNBB =
+                                        testcaseInTesting.Text ==
+                                        "Narrow band blocking";
+
+                                    string testcaseKey =
+                                        isICS ? "ICS" :
+                                        isNBB ? "NBB" : "ACS";
 
                                     //====================================
                                     // 1. RF Switch and WS attenuation
@@ -2984,15 +2993,21 @@ namespace _5GAutoTool
                                     }
                                     else
                                     {
-                                        // ACS: Adjacent channel frequency
+                                        // ACS / NBB: Adjacent channel frequency
+
                                         double offsetHz =
                                             double.Parse(isOffsetR) * 1e6;
+
+                                        double lowerOffsetHz =
+                                            isNBB
+                                            ? double.Parse(isOffsetL) * 1e6
+                                            : offsetHz;
 
                                         isFreqUpper =
                                             frequency + bandwidthHz / 2 + offsetHz;
 
                                         isFreqLower =
-                                            frequency - bandwidthHz / 2 - offsetHz;
+                                            frequency - bandwidthHz / 2 - lowerOffsetHz;
 
                                         wsRbUpper = wsOffsetR;
                                         wsRbLower = wsOffsetL;
@@ -3006,6 +3021,32 @@ namespace _5GAutoTool
                                             "IS1RBOffsetL");
                                     }
 
+                                    // Prepare NBB sweep list
+                                    int[] sweepUpper = null;
+                                    int[] sweepLower = null;
+
+                                    if (isNBB)
+                                    {
+                                        if (string.IsNullOrWhiteSpace(isRbUpper) ||
+                                            string.IsNullOrWhiteSpace(isRbLower))
+                                        {
+                                            Log("[V2][NBB] Empty RB Offset list. " +
+                                                "Using legacy default RB Offset 0.",
+                                                LogLevel.WARN);
+                                        }
+
+                                        sweepUpper =
+                                            TwoVsgV2.ParseSweepOffsets(isRbUpper);
+
+                                        sweepLower =
+                                            TwoVsgV2.ParseSweepOffsets(isRbLower);
+
+                                        Log("[V2][NBB] Upper RB Offsets: " +
+                                            string.Join(",", sweepUpper));
+
+                                        Log("[V2][NBB] Lower RB Offsets: " +
+                                            string.Join(",", sweepLower));
+                                    }
                                     //====================================
                                     // 4. Read IS attenuation
                                     //====================================
@@ -3060,6 +3101,43 @@ namespace _5GAutoTool
                                         stateLoadModeForRunV2 ==
                                         StateLoadModeV2.Manual;
 
+                                    void WriteNbbPoint(
+                                        string wsRb,
+                                        double isFreq,
+                                        int isRb,
+                                        double pointTP,
+                                        double wsLevel,
+                                        double isLevel)
+                                    {
+                                        var nbbCulture =
+                                            System.Globalization.CultureInfo.InvariantCulture;
+
+                                        var header = new List<string>
+                                        {
+                                            "DATE", "TIME", "TYPE", "SPEC", "PORT",
+                                            "WS FREQ", "WS PWR LVL", "WS RBOFS",
+                                            "IS FREQ", "IS PWR LVL", "IS RBOFS",
+                                            "THROUGHPUT"
+                                        };
+
+                                        var data = new List<string>
+                                        {
+                                            DateTime.Now.ToString("ddMMyyyy"),
+                                            DateTime.Now.ToString("HH:mm:ss"),
+                                            RruType,
+                                            "NBB",
+                                            testingPort.ToString(),
+                                            frequency.ToString(nbbCulture),
+                                            wsLevel.ToString("F3", nbbCulture),
+                                            wsRb,
+                                            isFreq.ToString(nbbCulture),
+                                            isLevel.ToString("F3", nbbCulture),
+                                            isRb.ToString(),
+                                            pointTP.ToString("F2", nbbCulture)
+                                        };
+
+                                        ULCsvRecord("NBB", header, data);
+                                    }
                                     //====================================
                                     // 7. Measure Upper
                                     //====================================
@@ -3084,7 +3162,16 @@ namespace _5GAutoTool
                                             settings.UpperStatePath,
                                             ConfirmStateLoadV2,
                                             out double wsInputUpper,
-                                            out double isInputUpper);
+                                            out double isInputUpper,
+                                            sweepUpper,
+                                            (rb, pointTP, wsLevel, isLevel) =>
+                                                WriteNbbPoint(
+                                                    wsRbUpper,
+                                                    isFreqUpper,
+                                                    rb,
+                                                    pointTP,
+                                                    wsLevel,
+                                                    isLevel));
 
                                     LogDashedLine();
 
@@ -3114,8 +3201,74 @@ namespace _5GAutoTool
                                             settings.StatePath,
                                             ConfirmStateLoadV2,
                                             out double wsInputLower,
-                                            out double isInputLower);
+                                            out double isInputLower,
+                                            sweepLower,
+                                            (rb, pointTP, wsLevel, isLevel) =>
+                                                WriteNbbPoint(
+                                                    wsRbLower,
+                                                    isFreqLower,
+                                                    rb,
+                                                    pointTP,
+                                                    wsLevel,
+                                                    isLevel));
 
+                                    //====================================
+                                    // EXPORT CSV FOR ICS / ACS
+                                    //====================================
+
+                                    if (!isNBB)
+                                    {
+                                        var csvHeader = new List<string>
+                                        {
+                                            "DATE", "TIME", "TYPE", "SPEC", "PORT",
+                                            "WS FREQ", "WS PWR LVL", "WS RBOFS",
+                                            "IS FREQ", "IS PWR LVL", "IS RBOFS",
+                                            "THROUGHPUT"
+                                        };
+
+                                        var icsAcsCulture =
+                                            System.Globalization.CultureInfo.InvariantCulture;
+
+                                        // Export Upper
+                                        ULCsvRecord(
+                                            testcaseKey + "_upper",
+                                            csvHeader,
+                                            new List<string>
+                                            {
+                                                DateTime.Now.ToString("ddMMyyyy"),
+                                                DateTime.Now.ToString("HH:mm:ss"),
+                                                RruType,
+                                                testcaseKey + "_upper",
+                                                testingPort.ToString(),
+                                                frequency.ToString(icsAcsCulture),
+                                                wsInputUpper.ToString("F3", icsAcsCulture),
+                                                wsRbUpper,
+                                                isFreqUpper.ToString(icsAcsCulture),
+                                                isInputUpper.ToString("F3", icsAcsCulture),
+                                                isRbUpper,
+                                                tpUpper.ToString("F2", icsAcsCulture)
+                                            });
+
+                                        // Export Lower
+                                        ULCsvRecord(
+                                            testcaseKey + "_lower",
+                                            csvHeader,
+                                            new List<string>
+                                            {
+                                            DateTime.Now.ToString("ddMMyyyy"),
+                                            DateTime.Now.ToString("HH:mm:ss"),
+                                            RruType,
+                                            testcaseKey + "_lower",
+                                            testingPort.ToString(),
+                                            frequency.ToString(icsAcsCulture),
+                                            wsInputLower.ToString("F3", icsAcsCulture),
+                                            wsRbLower,
+                                            isFreqLower.ToString(icsAcsCulture),
+                                            isInputLower.ToString("F3", icsAcsCulture),
+                                            isRbLower,
+                                            tpLower.ToString("F2", icsAcsCulture)
+                                            });
+                                    }
                                     //====================================
                                     // 9. Final result
                                     //====================================
@@ -3154,6 +3307,16 @@ namespace _5GAutoTool
                                         dataICS[testingPort - 1, 1] = currentTime;
                                         dataICS[testingPort - 1, 2] = mode;
                                         dataICS[testingPort - 1, 3] = result;
+                                    }
+                                    else if (isNBB)
+                                    {
+                                        dataNBB[testingPort - 1, 0, 0] = PassFail;
+                                        dataNBB[testingPort - 1, 0, 1] = currentTime;
+                                        dataNBB[testingPort - 1, 0, 2] = mode;
+                                        dataNBB[testingPort - 1, 0, 3] = result;
+
+                                        dataNBB[testingPort - 1, 1, 2] =
+                                            tpLower.ToString("F2");
                                     }
                                     else
                                     {

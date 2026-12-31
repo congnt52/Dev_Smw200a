@@ -394,6 +394,7 @@
     <Compile Include="V2\Measurements\MeasurementV2.cs" />
     <Compile Include="V2\Measurements\OneVsgV2.cs" />
     <Compile Include="V2\Measurements\StateLoadV2.cs" />
+    <Compile Include="V2\Measurements\TwoVsgV2.cs" />
     <Compile Include="VsgBase.cs" />
     <Compile Include="VsgFactory.cs" />
     <EmbeddedResource Include="BlockDiagram_Setup\Chapter6_1.resx">

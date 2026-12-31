@@ -31,15 +31,28 @@ namespace _5GAutoTool
         //====================================
 
         private MeasurementV2 measurementForRunV2;
+        private RxCommandModeV2 selectedRxCommandV2 =
+    RxCommandModeV2.RXSENS_V2;
 
         private string statePathForRunV2 = "";
         private bool setPowerForRunV2;
         private double maxPowerForRunV2;
         private readonly Dictionary<string,
-    (string StatePath, bool SetPower, double MaxPower)>
-    testcaseSettingsV2 =
+    (
+        string StatePath,
+        bool SetPower,
+        double MaxPower,
+        string UpperStatePath,
+        double MaxIsPower
+    )> testcaseSettingsV2 =
     new Dictionary<string,
-        (string StatePath, bool SetPower, double MaxPower)>();
+        (
+            string StatePath,
+            bool SetPower,
+            double MaxPower,
+            string UpperStatePath,
+            double MaxIsPower
+        )>();
 
 
         //====================================
@@ -80,6 +93,70 @@ namespace _5GAutoTool
             stateModePanelV2.BringToFront();
         }
 
+        //====================================
+        // INITIALIZE RX COMMAND MENU
+        //====================================
+
+        private void InitializeRxCommandModeV2()
+        {
+            var rxCommandMenu =
+                new ToolStripMenuItem("RX Command Mode");
+
+            var rxSensV2Item =
+                new ToolStripMenuItem("RXSENS_V2");
+
+            var newRxSensItem =
+                new ToolStripMenuItem("NEW_RXSENS (Legacy)");
+
+            rxSensV2Item.Checked = true;
+            newRxSensItem.Checked = false;
+
+            // Select RXSENS_V2
+            rxSensV2Item.Click += (sender, e) =>
+            {
+                if (measurementBackgroundWorker.IsBusy)
+                    return;
+
+                selectedRxCommandV2 =
+                    RxCommandModeV2.RXSENS_V2;
+
+                rxSensV2Item.Checked = true;
+                newRxSensItem.Checked = false;
+
+                Log("[RX COMMAND] RXSENS_V2");
+            };
+
+            // Select NEW_RXSENS
+            newRxSensItem.Click += (sender, e) =>
+            {
+                if (measurementBackgroundWorker.IsBusy)
+                    return;
+
+                selectedRxCommandV2 =
+                    RxCommandModeV2.NEW_RXSENS;
+
+                rxSensV2Item.Checked = false;
+                newRxSensItem.Checked = true;
+
+                Log("[RX COMMAND] NEW_RXSENS");
+            };
+
+            // Disable selection while measuring
+            rxCommandMenu.DropDownOpening += (sender, e) =>
+            {
+                bool ready =
+                    !measurementBackgroundWorker.IsBusy;
+
+                rxSensV2Item.Enabled = ready;
+                newRxSensItem.Enabled = ready;
+            };
+
+            rxCommandMenu.DropDownItems.Add(rxSensV2Item);
+            rxCommandMenu.DropDownItems.Add(newRxSensItem);
+
+            tOOLSToolStripMenuItem.DropDownItems.Add(
+                rxCommandMenu);
+        }
         //====================================
         // CAPTURE STATE LOAD MODE
         //====================================
@@ -194,7 +271,7 @@ namespace _5GAutoTool
                     VsgConnectionsV2[0],
                     2);
 
-                Log("[V2] Source 2 reserved for RF OFF control.");
+                Log("[V2] Source 2 available for IS and RF OFF control."); Log("[V2] Source 2 reserved for RF OFF control.");
             }
             else
             {
@@ -217,7 +294,6 @@ namespace _5GAutoTool
 
             string model = vsg1.Model;
             string bandwidth = setBandwidth.ToString();
-
             bool manual = rbManualStateV2.Checked;
 
             foreach (var node in TestcasePending)
@@ -234,10 +310,27 @@ namespace _5GAutoTool
                         testcaseKey = "DYN";
                         break;
 
+                    case "In-Channel Selectivity (ICS)":
+                        testcaseKey = "ICS";
+                        break;
+
+                    case "Adjacent Channel Selectivity (ACS)":
+                        testcaseKey = "ACS";
+                        break;
+
+                    case "Narrow band blocking":
+                        testcaseKey = "NBB";
+                        break;
+
                     default:
-                        throw new NotSupportedException(
+                        throw new Exception(
                             "V2 does not support: " + node.Text);
                 }
+
+                bool twoSignals =
+                testcaseKey == "ICS" ||
+                testcaseKey == "ACS" ||
+                testcaseKey == "NBB";
 
                 // Check Step
                 string strStep = ReadValueByHeader(
@@ -248,7 +341,7 @@ namespace _5GAutoTool
                     step != 0)
                 {
                     throw new Exception(
-                        $"{node.Text}: Set Step (dB) = 0.");
+                        node.Text + ": Set Step (dB) = 0.");
                 }
 
                 // Check MultiMeas
@@ -257,16 +350,17 @@ namespace _5GAutoTool
                     "MultiMeas");
 
                 if (!string.Equals(
-                    multiMeas,
-                    "FALSE",
-                    StringComparison.OrdinalIgnoreCase))
+                        multiMeas,
+                        "FALSE",
+                        StringComparison.OrdinalIgnoreCase))
                 {
                     throw new Exception(
-                        $"{node.Text}: Set MultiMeas = FALSE.");
+                        node.Text + ": Set MultiMeas = FALSE.");
                 }
 
-                // Read configuration
                 string statePath = "";
+                string upperStatePath = "";
+
                 bool setPower = false;
 
                 double maxPower = StateLoadV2.GetMaxPower(
@@ -274,25 +368,75 @@ namespace _5GAutoTool
                     bandwidth,
                     testcaseKey);
 
-                if (!manual)
+                double maxIsPower = 0;
+
+                if (twoSignals)
                 {
-                    statePath = StateLoadV2.GetStatePath(
+                    maxIsPower = StateLoadV2.GetMaxPower(
                         model,
                         bandwidth,
-                        testcaseKey);
+                        testcaseKey + "_IS");
+                }
 
+                // Read state paths only in Auto mode
+                if (!manual)
+                {
                     setPower = StateLoadV2.GetAutoSetPower(
                         model,
                         bandwidth,
                         testcaseKey);
+
+                    if (twoSignals)
+                    {
+                        statePath = StateLoadV2.GetStatePath(
+                            model,
+                            bandwidth,
+                            testcaseKey + "_LOW");
+
+                        upperStatePath = StateLoadV2.GetStatePath(
+                            model,
+                            bandwidth,
+                            testcaseKey + "_HIGH");
+                    }
+                    else
+                    {
+                        statePath = StateLoadV2.GetStatePath(
+                            model,
+                            bandwidth,
+                            testcaseKey);
+                    }
                 }
 
-                // Save settings for current testcase
                 testcaseSettingsV2.Add(
                     node.Text,
-                    (statePath, setPower, maxPower));
+                    (
+                        statePath,
+                        setPower,
+                        maxPower,
+                        upperStatePath,
+                        maxIsPower
+                    ));
 
-                Log("[V2] Config ready: " + node.Text);
+                Log($"[V2][CONFIG] {testcaseKey}");
+
+                Log($"[V2][CONFIG] SetPower = {setPower}");
+
+                Log($"[V2][CONFIG] WS MaxPower = {maxPower}");
+
+                if (twoSignals)
+                {
+                    Log($"[V2][CONFIG] IS MaxPower = {maxIsPower}");
+                }
+
+                if (!manual)
+                {
+                    Log($"[V2][CONFIG] State = {statePath}");
+
+                    if (twoSignals)
+                    {
+                        Log($"[V2][CONFIG] Upper = {upperStatePath}");
+                    }
+                }
             }
 
             Log("[V2][STATE] Config: " +
@@ -307,7 +451,12 @@ namespace _5GAutoTool
                 () => measurementBackgroundWorker
                     .CancellationPending,
                 message => Log(message),
-                message => Log(message, LogLevel.ERROR));
+                message => Log(message, LogLevel.ERROR),
+                selectedRxCommandV2);
+
+            Log($"[V2][OAM] Selected command: " +
+                $"{selectedRxCommandV2}");
+
             Log("[V2] Measurement ready.");
         }
     }

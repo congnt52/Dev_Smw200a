@@ -31,6 +31,7 @@ namespace _5GAutoTool
         {
             InitializeComponent();
             InitializeStateLoadV2();
+            InitializeRxCommandModeV2();
             //create log first
             log = new LogAdapter(lvwLog, this);
             log.setInstance(log);
@@ -1318,6 +1319,11 @@ namespace _5GAutoTool
         }
 
         private void btnTestV2_CheckedChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lvwLog_SelectedIndexChanged(object sender, EventArgs e)
         {
 
         }

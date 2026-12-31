@@ -58,5 +58,42 @@ namespace _5GAutoTool.V2.Vsg
 
             Execute($":SYST:RCL '{path}'");
         }
+
+        //====================================
+        // SET INTERFERING SIGNAL RB OFFSET
+        //====================================
+
+        public void SetIsRbOffset(int rbOffset)
+        {
+            if (Model != "SMW200A" || Source != 2)
+            {
+                throw new NotSupportedException(
+                    "IS RB Offset requires SMW200A Source 2.");
+            }
+
+            if (rbOffset < 0)
+            {
+                throw new ArgumentException(
+                    "Invalid RB Offset.");
+            }
+
+            string command =
+                $":SOUR{Source}:BB:NR5G:SCH:CELL0:" +
+                "SUBF0:USER0:BWP0:ALL0:RBOF";
+
+            Execute(command + " " + rbOffset);
+
+            // Read back RB Offset
+            string response =
+                Connection.Query(command + "?").Trim();
+
+            if (!int.TryParse(response, out int actualOffset) ||
+                actualOffset != rbOffset)
+            {
+                throw new Exception(
+                    $"Incorrect IS RB Offset. " +
+                    $"Expected={rbOffset}, Actual={response}");
+            }
+        }
     }
 }

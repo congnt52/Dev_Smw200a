@@ -658,6 +658,7 @@
             this.lvwLog.Size = new System.Drawing.Size(703, 163);
             this.lvwLog.TabIndex = 0;
             this.lvwLog.UseCompatibleStateImageBehavior = false;
+            this.lvwLog.SelectedIndexChanged += new System.EventHandler(this.lvwLog_SelectedIndexChanged);
             // 
             // runningTask
             // 
